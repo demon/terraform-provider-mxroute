@@ -104,11 +104,11 @@ jobs:
         with:
           tofu_wrapper: false
           tofu_version: ${{ matrix.tofu }}
-          provider_acceptance_tests: true
       - run: go mod download
       - run: go test -v -cover ./...
         timeout-minutes: 10
         env:
+          TF_ACC: "1"
           MXROUTE_SERVER: ${{ secrets.MXROUTE_SERVER }}
           MXROUTE_USERNAME: ${{ secrets.MXROUTE_USERNAME }}
           MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}

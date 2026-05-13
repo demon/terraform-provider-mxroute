@@ -82,12 +82,18 @@ func (p *mxrouteProvider) Configure(ctx context.Context, req provider.ConfigureR
 func (p *mxrouteProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		NewDomainResource,
+		NewDomainPointerResource,
+		NewEmailAccountResource,
+		NewEmailForwarderResource,
 	}
 }
 
 func (p *mxrouteProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
 		NewDomainsDataSource,
+		NewDomainPointersDataSource,
+		NewEmailAccountsDataSource,
+		NewEmailForwardersDataSource,
 		NewVerificationKeyDataSource,
 	}
 }
