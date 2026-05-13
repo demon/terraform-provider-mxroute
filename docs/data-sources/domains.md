@@ -3,12 +3,12 @@
 page_title: "mxroute_domains Data Source - mxroute"
 subcategory: ""
 description: |-
-  Returns the list of all domain names on your MXRoute account.
+  Lists all domains on the MXRoute account.
 ---
 
 # mxroute_domains (Data Source)
 
-Returns the list of all domain names on your MXRoute account.
+Lists all domains on the MXRoute account.
 
 ## Example Usage
 
@@ -25,4 +25,4 @@ output "domain_names" {
 
 ### Read-Only
 
-- `domains` (List of String) List of domain names on the account.
+- `domains` (List of String) Domain names on the account.

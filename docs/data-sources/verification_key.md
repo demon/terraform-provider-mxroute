@@ -3,12 +3,12 @@
 page_title: "mxroute_verification_key Data Source - mxroute"
 subcategory: ""
 description: |-
-  Fetches the domain verification key for your MXRoute account. Add the returned DNS TXT record to a domain before calling POST /domains to add it.
+  Returns the domain verification key. Add the TXT record below to a domain before calling POST /domains.
 ---
 
 # mxroute_verification_key (Data Source)
 
-Fetches the domain verification key for your MXRoute account. Add the returned DNS TXT record to a domain before calling `POST /domains` to add it.
+Returns the domain verification key. Add the TXT record below to a domain before calling `POST /domains`.
 
 ## Example Usage
 
@@ -29,15 +29,15 @@ output "verification_record" {
 
 ### Read-Only
 
-- `description` (String) Human-readable instructions for using this record.
-- `key` (String) The verification key (format: `_da-verify-{hex}`).
-- `record` (Attributes) The DNS TXT record to add at your registrar. (see [below for nested schema](#nestedatt--record))
+- `description` (String) Human-readable usage notes.
+- `key` (String) Verification key (e.g. `_da-verify-{hex}`).
+- `record` (Attributes) DNS TXT record to add at the registrar. (see [below for nested schema](#nestedatt--record))
 
 <a id="nestedatt--record"></a>
 ### Nested Schema for `record`
 
 Read-Only:
 
-- `name` (String) DNS record name to add (prepend to your domain).
-- `type` (String) DNS record type (always `TXT`).
-- `value` (String) DNS record value (always `domain-verified`).
+- `name` (String)
+- `type` (String)
+- `value` (String)

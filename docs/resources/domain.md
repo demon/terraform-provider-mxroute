@@ -3,12 +3,12 @@
 page_title: "mxroute_domain Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages a domain on your MXRoute account.
+  Manages a domain on an MXRoute account.
 ---
 
 # mxroute_domain (Resource)
 
-Manages a domain on your MXRoute account.
+Manages a domain on an MXRoute account.
 
 ## Example Usage
 
@@ -24,15 +24,15 @@ resource "mxroute_domain" "example" {
 
 ### Required
 
-- `name` (String) The domain name (e.g., `example.com`). Changing this forces a new resource.
+- `name` (String) Domain name (e.g. `example.com`).
 
 ### Optional
 
-- `mail_hosting` (Boolean) Whether mail hosting is enabled for this domain. Defaults to the server's initial value when not specified.
+- `mail_hosting` (Boolean) Whether mail hosting is enabled for the domain.
 
 ### Read-Only
 
-- `ssl_enabled` (Boolean) Whether SSL is enabled for this domain. Set by the server.
+- `ssl_enabled` (Boolean) Whether SSL is provisioned for the domain. Server-managed.
 
 ## Import
 
