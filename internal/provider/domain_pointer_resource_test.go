@@ -33,10 +33,11 @@ func TestAccDomainPointerResource(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      "mxroute_domain_pointer.test",
-				ImportState:       true,
-				ImportStateId:     domain + "/" + pointer,
-				ImportStateVerify: true,
+				ResourceName:                         "mxroute_domain_pointer.test",
+				ImportState:                          true,
+				ImportStateId:                        domain + "/" + pointer,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "pointer",
 			},
 		},
 	})

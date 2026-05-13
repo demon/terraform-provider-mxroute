@@ -42,11 +42,12 @@ func TestAccEmailAccountResource(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:            "mxroute_email_account.test",
-				ImportState:             true,
-				ImportStateId:           domain + "/" + mailbox,
-				ImportStateVerify:       true,
-				ImportStateVerifyIgnore: []string{"password"},
+				ResourceName:                         "mxroute_email_account.test",
+				ImportState:                          true,
+				ImportStateId:                        domain + "/" + mailbox,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "email",
+				ImportStateVerifyIgnore:              []string{"password"},
 			},
 		},
 	})

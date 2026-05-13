@@ -34,10 +34,11 @@ func TestAccEmailForwarderResource(t *testing.T) {
 				),
 			},
 			{
-				ResourceName:      "mxroute_email_forwarder.test",
-				ImportState:       true,
-				ImportStateId:     domain + "/" + alias,
-				ImportStateVerify: true,
+				ResourceName:                         "mxroute_email_forwarder.test",
+				ImportState:                          true,
+				ImportStateId:                        domain + "/" + alias,
+				ImportStateVerify:                    true,
+				ImportStateVerifyIdentifierAttribute: "email",
 			},
 		},
 	})

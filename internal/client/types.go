@@ -28,6 +28,26 @@ type Forwarder struct {
 	Destinations []string `json:"destinations"`
 }
 
+type DNSRecord struct {
+	Type        string `json:"type"`
+	Name        string `json:"name"`
+	Value       string `json:"value"`
+	Description string `json:"description,omitempty"`
+}
+
+type DNSMXRecord struct {
+	Priority    int    `json:"priority"`
+	Hostname    string `json:"hostname"`
+	Description string `json:"description"`
+}
+
+type DNSInfo struct {
+	MXRecords    []DNSMXRecord `json:"mx_records"`
+	SPF          *DNSRecord    `json:"spf"`
+	DKIM         *DNSRecord    `json:"dkim"`
+	Verification *DNSRecord    `json:"verification"`
+}
+
 type VerificationKey struct {
 	Key    string `json:"key"`
 	Record struct {

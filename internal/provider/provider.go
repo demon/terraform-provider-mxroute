@@ -90,6 +90,7 @@ func (p *mxrouteProvider) Resources(_ context.Context) []func() resource.Resourc
 
 func (p *mxrouteProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
+		NewDNSDataSource,
 		NewDomainsDataSource,
 		NewDomainPointersDataSource,
 		NewEmailAccountsDataSource,
