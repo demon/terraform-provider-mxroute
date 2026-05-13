@@ -1,0 +1,15 @@
+// ©️ 2026. MXRoute Provider Authors
+// SPDX-License-Identifier: MIT
+
+//go:build generate
+
+package tools
+
+import (
+	_ "github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs"
+)
+
+//go:generate tofu fmt -recursive ../examples/
+
+// Generate documentation.
+//go:generate go run github.com/hashicorp/terraform-plugin-docs/cmd/tfplugindocs generate --provider-dir .. -provider-name mxroute
