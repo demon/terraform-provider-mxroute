@@ -33,8 +33,6 @@ type domainPointerModel struct {
 	Domain  types.String `tfsdk:"domain"`
 	Pointer types.String `tfsdk:"pointer"`
 	Alias   types.Bool   `tfsdk:"alias"`
-	Type    types.String `tfsdk:"type"`
-	Target  types.String `tfsdk:"target"`
 }
 
 func (r *domainPointerResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -61,14 +59,6 @@ func (r *domainPointerResource) Schema(_ context.Context, _ resource.SchemaReque
 				Computed:            true,
 				Default:             booldefault.StaticBool(true),
 				PlanModifiers:       []planmodifier.Bool{boolplanmodifier.RequiresReplace()},
-			},
-			"type": schema.StringAttribute{
-				MarkdownDescription: "Server-reported pointer type: `alias` or `redirect`.",
-				Computed:            true,
-			},
-			"target": schema.StringAttribute{
-				MarkdownDescription: "Server-reported target domain.",
-				Computed:            true,
 			},
 		},
 	}
@@ -112,8 +102,6 @@ func (r *domainPointerResource) Create(ctx context.Context, req resource.CreateR
 		return
 	}
 
-	plan.Type = types.StringValue(p.Type)
-	plan.Target = types.StringValue(p.Target)
 	plan.Alias = types.BoolValue(p.Type == "alias")
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
@@ -135,8 +123,6 @@ func (r *domainPointerResource) Read(ctx context.Context, req resource.ReadReque
 		return
 	}
 
-	state.Type = types.StringValue(p.Type)
-	state.Target = types.StringValue(p.Target)
 	state.Alias = types.BoolValue(p.Type == "alias")
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }

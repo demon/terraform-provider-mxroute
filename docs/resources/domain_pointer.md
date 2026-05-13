@@ -36,11 +36,6 @@ resource "mxroute_domain_pointer" "alias" {
 
 - `alias` (Boolean) If `true`, the pointer is an alias (mail accepted under the pointer name). If `false`, it is a redirect. Defaults to `true`.
 
-### Read-Only
-
-- `target` (String) Server-reported target domain.
-- `type` (String) Server-reported pointer type: `alias` or `redirect`.
-
 ## Import
 
 Import is supported using the following syntax:

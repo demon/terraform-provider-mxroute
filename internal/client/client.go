@@ -85,6 +85,21 @@ func (c *Client) doDelete(ctx context.Context, path string) error {
 	return decodeAPIError(resp)
 }
 
+func (c *Client) doList(ctx context.Context, path string, out any) error {
+	resp, err := c.do(ctx, "GET", path, nil)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 404 {
+		return nil
+	}
+	if resp.StatusCode != 200 {
+		return decodeAPIError(resp)
+	}
+	return json.NewDecoder(resp.Body).Decode(out)
+}
+
 func retryWait(attempt int, reset string) time.Duration {
 	if reset != "" {
 		if ts, err := strconv.ParseInt(reset, 10, 64); err == nil {
@@ -101,18 +116,10 @@ func retryWait(attempt int, reset string) time.Duration {
 }
 
 func (c *Client) ListDomains(ctx context.Context) ([]string, error) {
-	resp, err := c.do(ctx, "GET", "/domains", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
 	var out struct {
 		Data []string `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := c.doList(ctx, "/domains", &out); err != nil {
 		return nil, err
 	}
 	return out.Data, nil
@@ -180,21 +187,10 @@ func (c *Client) SetMailHosting(ctx context.Context, name string, enabled bool) 
 }
 
 func (c *Client) ListDomainPointers(ctx context.Context, domain string) ([]DomainPointer, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/pointers", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
 	var out struct {
 		Data []DomainPointer `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := c.doList(ctx, "/domains/"+domain+"/pointers", &out); err != nil {
 		return nil, err
 	}
 	return out.Data, nil
@@ -236,21 +232,10 @@ func (c *Client) DeleteDomainPointer(ctx context.Context, domain, pointer string
 }
 
 func (c *Client) ListEmailAccounts(ctx context.Context, domain string) ([]EmailAccount, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/email-accounts", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
 	var out struct {
 		Data []EmailAccount `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := c.doList(ctx, "/domains/"+domain+"/email-accounts", &out); err != nil {
 		return nil, err
 	}
 	return out.Data, nil
@@ -319,21 +304,10 @@ func (c *Client) DeleteEmailAccount(ctx context.Context, domain, user string) er
 }
 
 func (c *Client) ListForwarders(ctx context.Context, domain string) ([]Forwarder, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/forwarders", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
 	var out struct {
 		Data []Forwarder `json:"data"`
 	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+	if err := c.doList(ctx, "/domains/"+domain+"/forwarders", &out); err != nil {
 		return nil, err
 	}
 	return out.Data, nil

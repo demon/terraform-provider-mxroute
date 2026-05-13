@@ -30,8 +30,6 @@ func TestAccDomainPointerResource(t *testing.T) {
 					resource.TestCheckResourceAttr("mxroute_domain_pointer.test", "domain", domain),
 					resource.TestCheckResourceAttr("mxroute_domain_pointer.test", "pointer", pointer),
 					resource.TestCheckResourceAttr("mxroute_domain_pointer.test", "alias", "true"),
-					resource.TestCheckResourceAttr("mxroute_domain_pointer.test", "type", "alias"),
-					resource.TestCheckResourceAttr("mxroute_domain_pointer.test", "target", domain),
 				),
 			},
 			{
