@@ -1,9 +1,16 @@
 package client
 
 type Domain struct {
-	Name        string `json:"domain"`
-	MailHosting bool   `json:"mail_hosting"`
-	SSLEnabled  bool   `json:"ssl_enabled"`
+	Name        string   `json:"domain"`
+	MailHosting bool     `json:"mail_hosting"`
+	SSLEnabled  bool     `json:"ssl_enabled"`
+	Pointers    []string `json:"pointers"`
+}
+
+type CatchAll struct {
+	Type        string `json:"type"`
+	Address     string `json:"address"`
+	Description string `json:"description"`
 }
 
 type DomainPointer struct {

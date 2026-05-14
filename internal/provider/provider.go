@@ -5,6 +5,7 @@ import (
 	"os"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
+	"github.com/demon/terraform-provider-mxroute/internal/provider/domains"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
@@ -81,20 +82,23 @@ func (p *mxrouteProvider) Configure(ctx context.Context, req provider.ConfigureR
 
 func (p *mxrouteProvider) Resources(_ context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
-		NewDomainResource,
-		NewDomainPointerResource,
-		NewEmailAccountResource,
-		NewEmailForwarderResource,
+		domains.NewCatchAllResource,
+		domains.NewDomainResource,
+		domains.NewDomainPointerResource,
+		domains.NewEmailAccountResource,
+		domains.NewEmailForwarderResource,
+		domains.NewMailHostingResource,
 	}
 }
 
 func (p *mxrouteProvider) DataSources(_ context.Context) []func() datasource.DataSource {
 	return []func() datasource.DataSource{
-		NewDNSDataSource,
-		NewDomainsDataSource,
-		NewDomainPointersDataSource,
-		NewEmailAccountsDataSource,
-		NewEmailForwardersDataSource,
+		domains.NewDNSDataSource,
+		domains.NewDomainDataSource,
+		domains.NewDomainsDataSource,
+		domains.NewDomainPointersDataSource,
+		domains.NewEmailAccountsDataSource,
+		domains.NewEmailForwardersDataSource,
 		NewVerificationKeyDataSource,
 	}
 }

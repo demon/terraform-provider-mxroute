@@ -1,19 +1,20 @@
-package provider
+package domains_test
 
 import (
 	"fmt"
 	"testing"
 
-	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	tfacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccEmailForwarderResource(t *testing.T) {
-	env := testAccPreCheck(t, true)
+	env := acctest.PreCheck(t, true)
 
-	alias := acctest.RandomWithPrefix("tf-acc")
+	alias := tfacctest.RandomWithPrefix("tf-acc")
 
-	config := testAccProviderBlock(env) + fmt.Sprintf(`
+	config := acctest.ProviderBlock(env) + fmt.Sprintf(`
 resource "mxroute_email_forwarder" "test" {
   domain       = %q
   alias        = %q
@@ -22,7 +23,7 @@ resource "mxroute_email_forwarder" "test" {
 `, env.Domain, alias)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
 				Config: config,

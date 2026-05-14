@@ -1,19 +1,20 @@
-package provider
+package domains_test
 
 import (
 	"fmt"
 	"testing"
 
-	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	tfacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccDomainPointerResource(t *testing.T) {
-	env := testAccPreCheck(t, true)
+	env := acctest.PreCheck(t, true)
 
-	pointer := acctest.RandomWithPrefix("tf-acc") + ".test"
+	pointer := tfacctest.RandomWithPrefix("tf-acc") + ".test"
 
-	config := testAccProviderBlock(env) + fmt.Sprintf(`
+	config := acctest.ProviderBlock(env) + fmt.Sprintf(`
 resource "mxroute_domain_pointer" "test" {
   domain  = %q
   pointer = %q
@@ -22,7 +23,7 @@ resource "mxroute_domain_pointer" "test" {
 `, env.Domain, pointer)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
 				Config: config,

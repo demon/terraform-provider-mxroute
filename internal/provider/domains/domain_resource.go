@@ -1,4 +1,4 @@
-package provider
+package domains
 
 import (
 	"context"
@@ -27,9 +27,8 @@ type domainResource struct {
 }
 
 type domainModel struct {
-	Name        types.String `tfsdk:"name"`
-	MailHosting types.Bool   `tfsdk:"mail_hosting"`
-	SSLEnabled  types.Bool   `tfsdk:"ssl_enabled"`
+	Name       types.String `tfsdk:"name"`
+	SSLEnabled types.Bool   `tfsdk:"ssl_enabled"`
 }
 
 func (r *domainResource) Metadata(_ context.Context, req resource.MetadataRequest, resp *resource.MetadataResponse) {
@@ -38,17 +37,12 @@ func (r *domainResource) Metadata(_ context.Context, req resource.MetadataReques
 
 func (r *domainResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a domain on an MXRoute account.",
+		MarkdownDescription: "Manages a domain on an MXRoute account. Use `mxroute_mail_hosting` to toggle mail routing for the domain.",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Domain name (e.g. `example.com`).",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
-			},
-			"mail_hosting": schema.BoolAttribute{
-				MarkdownDescription: "Whether mail hosting is enabled for the domain.",
-				Optional:            true,
-				Computed:            true,
 			},
 			"ssl_enabled": schema.BoolAttribute{
 				MarkdownDescription: "Whether SSL is provisioned for the domain. Server-managed.",
@@ -83,13 +77,6 @@ func (r *domainResource) Create(ctx context.Context, req resource.CreateRequest,
 		return
 	}
 
-	if !plan.MailHosting.IsUnknown() && !plan.MailHosting.IsNull() {
-		if err := r.client.SetMailHosting(ctx, name, plan.MailHosting.ValueBool()); err != nil {
-			resp.Diagnostics.AddError("Set mail_hosting failed", err.Error())
-			return
-		}
-	}
-
 	d, err := r.client.GetDomain(ctx, name)
 	if err != nil {
 		resp.Diagnostics.AddError("Read after create failed", err.Error())
@@ -100,7 +87,6 @@ func (r *domainResource) Create(ctx context.Context, req resource.CreateRequest,
 		return
 	}
 
-	plan.MailHosting = types.BoolValue(d.MailHosting)
 	plan.SSLEnabled = types.BoolValue(d.SSLEnabled)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
@@ -122,7 +108,6 @@ func (r *domainResource) Read(ctx context.Context, req resource.ReadRequest, res
 		return
 	}
 
-	state.MailHosting = types.BoolValue(d.MailHosting)
 	state.SSLEnabled = types.BoolValue(d.SSLEnabled)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &state)...)
 }
@@ -130,25 +115,6 @@ func (r *domainResource) Read(ctx context.Context, req resource.ReadRequest, res
 func (r *domainResource) Update(ctx context.Context, req resource.UpdateRequest, resp *resource.UpdateResponse) {
 	var plan domainModel
 	resp.Diagnostics.Append(req.Plan.Get(ctx, &plan)...)
-	if resp.Diagnostics.HasError() {
-		return
-	}
-
-	name := plan.Name.ValueString()
-	if err := r.client.SetMailHosting(ctx, name, plan.MailHosting.ValueBool()); err != nil {
-		resp.Diagnostics.AddError("Set mail_hosting failed", err.Error())
-		return
-	}
-
-	d, err := r.client.GetDomain(ctx, name)
-	if err != nil {
-		resp.Diagnostics.AddError("Read after update failed", err.Error())
-		return
-	}
-	if d != nil {
-		plan.MailHosting = types.BoolValue(d.MailHosting)
-		plan.SSLEnabled = types.BoolValue(d.SSLEnabled)
-	}
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 

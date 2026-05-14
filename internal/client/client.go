@@ -186,6 +186,46 @@ func (c *Client) SetMailHosting(ctx context.Context, name string, enabled bool) 
 	return decodeAPIError(resp)
 }
 
+func (c *Client) GetCatchAll(ctx context.Context, domain string) (*CatchAll, error) {
+	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/catch-all", nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 404 {
+		return nil, nil
+	}
+	if resp.StatusCode != 200 {
+		return nil, decodeAPIError(resp)
+	}
+	var out struct {
+		Data *CatchAll `json:"data"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, err
+	}
+	return out.Data, nil
+}
+
+func (c *Client) SetCatchAll(ctx context.Context, domain, catchAllType, address string) error {
+	body := struct {
+		Type    string  `json:"type"`
+		Address *string `json:"address,omitempty"`
+	}{Type: catchAllType}
+	if address != "" {
+		body.Address = &address
+	}
+	resp, err := c.do(ctx, "PATCH", "/domains/"+domain+"/catch-all", body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
 func (c *Client) ListDomainPointers(ctx context.Context, domain string) ([]DomainPointer, error) {
 	return doList[DomainPointer](ctx, c, "/domains/"+domain+"/pointers")
 }

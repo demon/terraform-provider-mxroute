@@ -1,20 +1,21 @@
-package provider
+package domains_test
 
 import (
 	"fmt"
 	"testing"
 
-	"github.com/hashicorp/terraform-plugin-testing/helper/acctest"
+	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	tfacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccEmailAccountResource(t *testing.T) {
-	env := testAccPreCheck(t, true)
+	env := acctest.PreCheck(t, true)
 
-	mailbox := acctest.RandomWithPrefix("tf-acc")
+	mailbox := tfacctest.RandomWithPrefix("tf-acc")
 
 	emailAccountConfig := func(password string, quota, limit int) string {
-		return testAccProviderBlock(env) + fmt.Sprintf(`
+		return acctest.ProviderBlock(env) + fmt.Sprintf(`
 resource "mxroute_email_account" "test" {
   domain   = %q
   username = %q
@@ -26,7 +27,7 @@ resource "mxroute_email_account" "test" {
 	}
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
 				Config: emailAccountConfig("Init1Pass!", 1024, 500),

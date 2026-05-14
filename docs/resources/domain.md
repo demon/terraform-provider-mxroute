@@ -3,19 +3,18 @@
 page_title: "mxroute_domain Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages a domain on an MXRoute account.
+  Manages a domain on an MXRoute account. Use mxroute_mail_hosting to toggle mail routing for the domain.
 ---
 
 # mxroute_domain (Resource)
 
-Manages a domain on an MXRoute account.
+Manages a domain on an MXRoute account. Use `mxroute_mail_hosting` to toggle mail routing for the domain.
 
 ## Example Usage
 
 ```terraform
 resource "mxroute_domain" "example" {
-  name         = "example.com"
-  mail_hosting = true
+  name = "example.com"
 }
 ```
 
@@ -25,10 +24,6 @@ resource "mxroute_domain" "example" {
 ### Required
 
 - `name` (String) Domain name (e.g. `example.com`).
-
-### Optional
-
-- `mail_hosting` (Boolean) Whether mail hosting is enabled for the domain.
 
 ### Read-Only
 

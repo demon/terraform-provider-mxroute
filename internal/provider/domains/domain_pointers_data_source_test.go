@@ -1,19 +1,20 @@
-package provider
+package domains_test
 
 import (
 	"fmt"
 	"testing"
 
+	"github.com/demon/terraform-provider-mxroute/internal/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccDomainPointersDataSource(t *testing.T) {
-	env := testAccPreCheck(t, true)
+	env := acctest.PreCheck(t, true)
 
 	resource.Test(t, resource.TestCase{
-		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
+		ProtoV6ProviderFactories: protoV6ProviderFactories,
 		Steps: []resource.TestStep{{
-			Config: testAccProviderBlock(env) + fmt.Sprintf(`
+			Config: acctest.ProviderBlock(env) + fmt.Sprintf(`
 data "mxroute_domain_pointers" "test" {
   domain = %q
 }
