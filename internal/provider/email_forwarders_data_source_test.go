@@ -1,6 +1,7 @@
 package provider
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
@@ -12,11 +13,11 @@ func TestAccEmailForwardersDataSource(t *testing.T) {
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{{
-			Config: testAccDomainFixture(env, true) + `
+			Config: testAccProviderBlock(env) + fmt.Sprintf(`
 data "mxroute_email_forwarders" "test" {
-  domain = mxroute_domain.test.name
+  domain = %q
 }
-`,
+`, env.Domain),
 			Check: resource.TestCheckResourceAttrSet("data.mxroute_email_forwarders.test", "forwarders.#"),
 		}},
 	})

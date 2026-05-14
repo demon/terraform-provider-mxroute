@@ -1,21 +1,37 @@
 package provider
 
 import (
+	"fmt"
+	"os"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccDomainResource(t *testing.T) {
-	env := testAccPreCheck(t, true)
+	env := testAccPreCheckDomainResource(t)
+	newDomain := os.Getenv("MXROUTE_NEW_TEST_DOMAIN")
+
+	if newDomain == "" {
+		t.Skip("MXROUTE_NEW_TEST_DOMAIN must be set")
+	}
+
+	domainConfig := func(mailHosting bool) string {
+		return testAccProviderBlock(env) + fmt.Sprintf(`
+resource "mxroute_domain" "test" {
+  name         = %q
+  mail_hosting = %t
+}
+`, newDomain, mailHosting)
+	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,
 		Steps: []resource.TestStep{
 			{
-				Config: testAccDomainFixture(env, true),
+				Config: domainConfig(true),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("mxroute_domain.test", "name", env.Domain),
+					resource.TestCheckResourceAttr("mxroute_domain.test", "name", newDomain),
 					resource.TestCheckResourceAttr("mxroute_domain.test", "mail_hosting", "true"),
 				),
 			},
@@ -25,7 +41,7 @@ func TestAccDomainResource(t *testing.T) {
 				ImportStateVerify: true,
 			},
 			{
-				Config: testAccDomainFixture(env, false),
+				Config: domainConfig(false),
 				Check:  resource.TestCheckResourceAttr("mxroute_domain.test", "mail_hosting", "false"),
 			},
 		},

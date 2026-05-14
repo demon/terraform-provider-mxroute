@@ -13,13 +13,13 @@ func TestAccDomainPointerResource(t *testing.T) {
 
 	pointer := acctest.RandomWithPrefix("tf-acc") + ".test"
 
-	config := testAccDomainFixture(env, true) + fmt.Sprintf(`
+	config := testAccProviderBlock(env) + fmt.Sprintf(`
 resource "mxroute_domain_pointer" "test" {
-  domain  = mxroute_domain.test.name
+  domain  = %q
   pointer = %q
   alias   = true
 }
-`, pointer)
+`, env.Domain, pointer)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

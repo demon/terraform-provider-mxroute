@@ -14,10 +14,10 @@ var testAccProtoV6ProviderFactories = map[string]func() (tfprotov6.ProviderServe
 }
 
 type testEnv struct {
-	Server, Username, APIKey, Domain string
+	Server, Username, APIKey, Domain, NewDomain string
 }
 
-func testAccPreCheck(t *testing.T, requireDomain bool) testEnv {
+func testAccPreCheck(t *testing.T, requiresDomain bool) testEnv {
 	t.Helper()
 	env := testEnv{
 		Server:   os.Getenv("MXROUTE_SERVER"),
@@ -34,8 +34,21 @@ func testAccPreCheck(t *testing.T, requireDomain bool) testEnv {
 	if env.APIKey == "" {
 		t.Skip("MXROUTE_APIKEY must be set")
 	}
-	if requireDomain && env.Domain == "" {
+	if env.Domain == "" && requiresDomain {
 		t.Skip("MXROUTE_TEST_DOMAIN must be set")
+	}
+
+	return env
+}
+
+// testAccPreCheckDomainResource is used only by the mxroute_domain resource
+// test, which manages its own dedicated domain (MXROUTE_NEW_TEST_DOMAIN) so it
+// doesn't race against tests that reference the shared MXROUTE_TEST_DOMAIN.
+func testAccPreCheckDomainResource(t *testing.T) testEnv {
+	t.Helper()
+	env := testAccPreCheck(t, false)
+	if env.NewDomain == "" {
+		t.Skip("MXROUTE_NEW_TEST_DOMAIN must be set")
 	}
 	return env
 }
@@ -48,13 +61,4 @@ provider "mxroute" {
   apikey   = %q
 }
 `, env.Server, env.Username, env.APIKey)
-}
-
-func testAccDomainFixture(env testEnv, mailHosting bool) string {
-	return testAccProviderBlock(env) + fmt.Sprintf(`
-resource "mxroute_domain" "test" {
-  name         = %q
-  mail_hosting = %t
-}
-`, env.Domain, mailHosting)
 }

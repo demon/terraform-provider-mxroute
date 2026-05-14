@@ -13,13 +13,13 @@ func TestAccEmailForwarderResource(t *testing.T) {
 
 	alias := acctest.RandomWithPrefix("tf-acc")
 
-	config := testAccDomainFixture(env, true) + fmt.Sprintf(`
+	config := testAccProviderBlock(env) + fmt.Sprintf(`
 resource "mxroute_email_forwarder" "test" {
-  domain       = mxroute_domain.test.name
+  domain       = %q
   alias        = %q
   destinations = ["forward-target@example.org"]
 }
-`, alias)
+`, env.Domain, alias)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: testAccProtoV6ProviderFactories,

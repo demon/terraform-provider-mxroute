@@ -14,15 +14,15 @@ func TestAccEmailAccountResource(t *testing.T) {
 	mailbox := acctest.RandomWithPrefix("tf-acc")
 
 	emailAccountConfig := func(password string, quota, limit int) string {
-		return testAccDomainFixture(env, true) + fmt.Sprintf(`
+		return testAccProviderBlock(env) + fmt.Sprintf(`
 resource "mxroute_email_account" "test" {
-  domain   = mxroute_domain.test.name
+  domain   = %q
   username = %q
   password = %q
   quota    = %d
   limit    = %d
 }
-`, mailbox, password, quota, limit)
+`, env.Domain, mailbox, password, quota, limit)
 	}
 
 	resource.Test(t, resource.TestCase{

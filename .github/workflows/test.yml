@@ -81,7 +81,8 @@ jobs:
           MXROUTE_SERVER: ${{ secrets.MXROUTE_SERVER }}
           MXROUTE_USERNAME: ${{ secrets.MXROUTE_USERNAME }}
           MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}
-          MXROUTE_TEST_DOMAIN: ${{ vars.MXROUTE_TEST_DOMAIN }}
+          MXROUTE_TEST_DOMAIN: ${{ secrets.MXROUTE_TEST_DOMAIN }}
+          MXROUTE_NEW_TEST_DOMAIN: ${{ secrets.MXROUTE_NEW_TEST_DOMAIN }}
 
   testTofu:
     name: "Acceptance Tests: OpenTofu ${{ matrix.tofu }}"
@@ -112,4 +113,5 @@ jobs:
           MXROUTE_SERVER: ${{ secrets.MXROUTE_SERVER }}
           MXROUTE_USERNAME: ${{ secrets.MXROUTE_USERNAME }}
           MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}
-          MXROUTE_TEST_DOMAIN: ${{ vars.MXROUTE_TEST_DOMAIN }}
+          MXROUTE_TEST_DOMAIN: ${{ secrets.MXROUTE_TEST_DOMAIN }}
+          MXROUTE_NEW_TEST_DOMAIN: ${{ secrets.MXROUTE_TEST_DOMAIN }}
