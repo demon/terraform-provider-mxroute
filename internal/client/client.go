@@ -466,6 +466,101 @@ func (c *Client) DeleteResellerPackage(ctx context.Context, name string) error {
 	return c.doDelete(ctx, "/reseller/packages/"+name)
 }
 
+func (c *Client) GetResellerUser(ctx context.Context, username string) (*ResellerUser, error) {
+	resp, err := c.do(ctx, "GET", "/reseller/users/"+username, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 404 {
+		return nil, nil
+	}
+	if resp.StatusCode != 200 {
+		return nil, decodeAPIError(resp)
+	}
+	var out struct {
+		Data *ResellerUser `json:"data"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, err
+	}
+	return out.Data, nil
+}
+
+type CreateResellerUserRequest struct {
+	Username string `json:"username"`
+	Email    string `json:"email"`
+	Password string `json:"password"`
+	Package  string `json:"package"`
+}
+
+type UpdateResellerUserRequest struct {
+	Quota    *string `json:"quota,omitempty"`
+	Password *string `json:"password,omitempty"`
+}
+
+func (c *Client) CreateResellerUser(ctx context.Context, body CreateResellerUserRequest) error {
+	resp, err := c.do(ctx, "POST", "/reseller/users", body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 201 || resp.StatusCode == 200 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) UpdateResellerUser(ctx context.Context, username string, body UpdateResellerUserRequest) error {
+	resp, err := c.do(ctx, "PATCH", "/reseller/users/"+username, body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 || resp.StatusCode == 204 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) DeleteResellerUser(ctx context.Context, username string) error {
+	return c.doDelete(ctx, "/reseller/users/"+username)
+}
+
+func (c *Client) SuspendResellerUser(ctx context.Context, username string) error {
+	return c.postNoBody(ctx, "/reseller/users/"+username+"/suspend")
+}
+
+func (c *Client) UnsuspendResellerUser(ctx context.Context, username string) error {
+	return c.postNoBody(ctx, "/reseller/users/"+username+"/unsuspend")
+}
+
+func (c *Client) ChangeResellerUserPackage(ctx context.Context, username, packageName string) error {
+	resp, err := c.do(ctx, "PATCH", "/reseller/users/"+username+"/package", struct {
+		Package string `json:"package"`
+	}{packageName})
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 || resp.StatusCode == 204 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) postNoBody(ctx context.Context, path string) error {
+	resp, err := c.do(ctx, "POST", path, nil)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 || resp.StatusCode == 201 || resp.StatusCode == 204 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
 func (c *Client) GetSpamSettings(ctx context.Context, domain string) (*SpamSettings, error) {
 	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/spam/settings", nil)
 	if err != nil {
@@ -582,9 +677,11 @@ func (c *Client) GetEmailQuota(ctx context.Context) (*EmailQuota, error) {
 	if resp.StatusCode != 200 {
 		return nil, decodeAPIError(resp)
 	}
-	var out EmailQuota
+	var out struct {
+		Data *EmailQuota `json:"data"`
+	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, err
 	}
-	return &out, nil
+	return out.Data, nil
 }

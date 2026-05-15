@@ -55,6 +55,21 @@ type DNSInfo struct {
 	Verification *DNSRecord    `json:"verification"`
 }
 
+type ResellerUser struct {
+	Username  string            `json:"username"`
+	Email     string            `json:"email"`
+	Domain    string            `json:"domain"`
+	Package   string            `json:"package"`
+	Suspended bool              `json:"suspended"`
+	Quota     ResellerUserQuota `json:"quota"`
+}
+
+type ResellerUserQuota struct {
+	Limit     *int64  `json:"limit"`
+	Used      float64 `json:"used"`
+	Unlimited bool    `json:"unlimited"`
+}
+
 type ResellerPackage struct {
 	Name     string                  `json:"name"`
 	Settings ResellerPackageSettings `json:"settings"`

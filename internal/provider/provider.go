@@ -93,6 +93,7 @@ func (p *mxrouteProvider) Resources(_ context.Context) []func() resource.Resourc
 		domains.NewSpamSettingsResource,
 		domains.NewSpamWhitelistEntryResource,
 		reseller.NewResellerPackageResource,
+		reseller.NewResellerUserResource,
 	}
 }
 
@@ -111,6 +112,7 @@ func (p *mxrouteProvider) DataSources(_ context.Context) []func() datasource.Dat
 		NewVerificationKeyDataSource,
 		reseller.NewResellerPackageDataSource,
 		reseller.NewResellerPackagesDataSource,
+		reseller.NewResellerUserDataSource,
 		reseller.NewResellerUsersDataSource,
 	}
 }
