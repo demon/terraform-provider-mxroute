@@ -396,6 +396,10 @@ func (c *Client) ListResellerPackages(ctx context.Context) ([]string, error) {
 	return doList[string](ctx, c, "/reseller/packages")
 }
 
+func (c *Client) ListResellerUsers(ctx context.Context) ([]string, error) {
+	return doList[string](ctx, c, "/reseller/users")
+}
+
 func (c *Client) GetResellerPackage(ctx context.Context, name string) (*ResellerPackage, error) {
 	resp, err := c.do(ctx, "GET", "/reseller/packages/"+name, nil)
 	if err != nil {

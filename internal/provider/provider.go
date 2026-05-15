@@ -111,6 +111,7 @@ func (p *mxrouteProvider) DataSources(_ context.Context) []func() datasource.Dat
 		NewVerificationKeyDataSource,
 		reseller.NewResellerPackageDataSource,
 		reseller.NewResellerPackagesDataSource,
+		reseller.NewResellerUsersDataSource,
 	}
 }
 
