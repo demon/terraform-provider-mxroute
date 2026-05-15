@@ -2,14 +2,6 @@
 
 Terraform provider for [MXRoute](https://mxroute.com), built on the [MXRoute REST API](https://api.mxroute.com/docs).
 
-This is an early WIP. The current scope is intentionally small:
-
-- `mxroute_domain` resource
-- `mxroute_domains` data source
-- `mxroute_verification_key` data source
-
-More resources will land as the surface stabilises.
-
 ## Authentication
 
 Generate an API key at `panel.mxroute.com/api-keys.php` and configure the provider with three values, either as arguments or via environment variables (`MXROUTE_SERVER`, `MXROUTE_USERNAME`, `MXROUTE_APIKEY`).
