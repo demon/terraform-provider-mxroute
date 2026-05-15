@@ -89,6 +89,9 @@ func (p *mxrouteProvider) Resources(_ context.Context) []func() resource.Resourc
 		domains.NewEmailAccountResource,
 		domains.NewEmailForwarderResource,
 		domains.NewMailHostingResource,
+		domains.NewSpamBlacklistEntryResource,
+		domains.NewSpamSettingsResource,
+		domains.NewSpamWhitelistEntryResource,
 		reseller.NewResellerPackageResource,
 	}
 }
@@ -101,9 +104,13 @@ func (p *mxrouteProvider) DataSources(_ context.Context) []func() datasource.Dat
 		domains.NewDomainPointersDataSource,
 		domains.NewEmailAccountsDataSource,
 		domains.NewEmailForwardersDataSource,
+		domains.NewSpamBlacklistDataSource,
+		domains.NewSpamWhitelistDataSource,
+		NewQuotaDataSource,
+		NewQuotaEmailDataSource,
+		NewVerificationKeyDataSource,
 		reseller.NewResellerPackageDataSource,
 		reseller.NewResellerPackagesDataSource,
-		NewVerificationKeyDataSource,
 	}
 }
 

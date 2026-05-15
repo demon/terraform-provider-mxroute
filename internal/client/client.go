@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 )
@@ -461,6 +462,79 @@ func (c *Client) DeleteResellerPackage(ctx context.Context, name string) error {
 	return c.doDelete(ctx, "/reseller/packages/"+name)
 }
 
+func (c *Client) GetSpamSettings(ctx context.Context, domain string) (*SpamSettings, error) {
+	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/spam/settings", nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 404 {
+		return nil, nil
+	}
+	if resp.StatusCode != 200 {
+		return nil, decodeAPIError(resp)
+	}
+	var out struct {
+		Data *SpamSettings `json:"data"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, err
+	}
+	return out.Data, nil
+}
+
+func (c *Client) UpdateSpamSettings(ctx context.Context, domain string, highScore int64) error {
+	resp, err := c.do(ctx, "PATCH", "/domains/"+domain+"/spam/settings", struct {
+		HighScore int64 `json:"high_score"`
+	}{highScore})
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 || resp.StatusCode == 204 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) ListSpamBlacklist(ctx context.Context, domain string) ([]string, error) {
+	return doList[string](ctx, c, "/domains/"+domain+"/spam/blacklist")
+}
+
+func (c *Client) AddSpamBlacklistEntry(ctx context.Context, domain, entry string) error {
+	return c.addSpamEntry(ctx, domain, "blacklist", entry)
+}
+
+func (c *Client) DeleteSpamBlacklistEntry(ctx context.Context, domain, entry string) error {
+	return c.doDelete(ctx, "/domains/"+domain+"/spam/blacklist/"+url.PathEscape(entry))
+}
+
+func (c *Client) ListSpamWhitelist(ctx context.Context, domain string) ([]string, error) {
+	return doList[string](ctx, c, "/domains/"+domain+"/spam/whitelist")
+}
+
+func (c *Client) AddSpamWhitelistEntry(ctx context.Context, domain, entry string) error {
+	return c.addSpamEntry(ctx, domain, "whitelist", entry)
+}
+
+func (c *Client) DeleteSpamWhitelistEntry(ctx context.Context, domain, entry string) error {
+	return c.doDelete(ctx, "/domains/"+domain+"/spam/whitelist/"+url.PathEscape(entry))
+}
+
+func (c *Client) addSpamEntry(ctx context.Context, domain, list, entry string) error {
+	resp, err := c.do(ctx, "POST", "/domains/"+domain+"/spam/"+list, struct {
+		Entry string `json:"entry"`
+	}{entry})
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 201 || resp.StatusCode == 200 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
 func (c *Client) GetVerificationKey(ctx context.Context) (*VerificationKey, error) {
 	resp, err := c.do(ctx, "GET", "/verification-key", nil)
 	if err != nil {
@@ -477,4 +551,36 @@ func (c *Client) GetVerificationKey(ctx context.Context) (*VerificationKey, erro
 		return nil, err
 	}
 	return out.Data, nil
+}
+
+func (c *Client) GetQuota(ctx context.Context) (*Quota, error) {
+	resp, err := c.do(ctx, "GET", "/quota", nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, decodeAPIError(resp)
+	}
+	var out Quota
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+func (c *Client) GetEmailQuota(ctx context.Context) (*EmailQuota, error) {
+	resp, err := c.do(ctx, "GET", "/quota/email", nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		return nil, decodeAPIError(resp)
+	}
+	var out EmailQuota
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }

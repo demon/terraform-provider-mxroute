@@ -69,6 +69,10 @@ type ResellerPackageSettings struct {
 	DomainPointers  *int64   `json:"domain_pointers"`
 }
 
+type SpamSettings struct {
+	HighScore int64 `json:"high_score"`
+}
+
 type VerificationKey struct {
 	Key    string `json:"key"`
 	Record struct {
@@ -77,4 +81,38 @@ type VerificationKey struct {
 		Value string `json:"value"`
 	} `json:"record"`
 	Description string `json:"description"`
+}
+
+type Quota struct {
+	Username    string         `json:"username"`
+	TotalUsed   int64          `json:"total_used"`
+	TotalLimit  int64          `json:"total_limit"`
+	PercentUsed float64        `json:"percent_used"`
+	Breakdown   QuotaBreakdown `json:"breakdown"`
+	GracePeriod *GracePeriod   `json:"grace_period"`
+	UpdatedAt   string         `json:"updated_at"`
+}
+
+type QuotaBreakdown struct {
+	Email     int64 `json:"email"`
+	Web       int64 `json:"web"`
+	Databases int64 `json:"databases"`
+	Backups   int64 `json:"backups"`
+	Other     int64 `json:"other"`
+}
+
+type GracePeriod struct {
+	DaysRemaining int64  `json:"days_remaining"`
+	Deadline      string `json:"deadline"`
+}
+
+type EmailQuota struct {
+	Username string              `json:"username"`
+	Accounts []EmailQuotaAccount `json:"accounts"`
+}
+
+type EmailQuotaAccount struct {
+	EmailAddress string `json:"email_address"`
+	SizeBytes    int64  `json:"size_bytes"`
+	UpdatedAt    string `json:"updated_at"`
 }
