@@ -391,6 +391,76 @@ func (c *Client) GetDNS(ctx context.Context, domain string) (*DNSInfo, error) {
 	return out.Data, nil
 }
 
+func (c *Client) ListResellerPackages(ctx context.Context) ([]string, error) {
+	return doList[string](ctx, c, "/reseller/packages")
+}
+
+func (c *Client) GetResellerPackage(ctx context.Context, name string) (*ResellerPackage, error) {
+	resp, err := c.do(ctx, "GET", "/reseller/packages/"+name, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 404 {
+		return nil, nil
+	}
+	if resp.StatusCode != 200 {
+		return nil, decodeAPIError(resp)
+	}
+	var out struct {
+		Data *ResellerPackage `json:"data"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return nil, err
+	}
+	return out.Data, nil
+}
+
+type CreateResellerPackageRequest struct {
+	Name            string  `json:"name"`
+	Quota           *string `json:"quota,omitempty"`
+	Domains         *string `json:"domains,omitempty"`
+	EmailAccounts   *string `json:"email_accounts,omitempty"`
+	EmailForwarders *string `json:"email_forwarders,omitempty"`
+	DomainPointers  *string `json:"domain_pointers,omitempty"`
+}
+
+type UpdateResellerPackageRequest struct {
+	Quota           *string `json:"quota,omitempty"`
+	Domains         *string `json:"domains,omitempty"`
+	EmailAccounts   *string `json:"email_accounts,omitempty"`
+	EmailForwarders *string `json:"email_forwarders,omitempty"`
+	DomainPointers  *string `json:"domain_pointers,omitempty"`
+}
+
+func (c *Client) CreateResellerPackage(ctx context.Context, body CreateResellerPackageRequest) error {
+	resp, err := c.do(ctx, "POST", "/reseller/packages", body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 201 || resp.StatusCode == 200 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) UpdateResellerPackage(ctx context.Context, name string, body UpdateResellerPackageRequest) error {
+	resp, err := c.do(ctx, "PATCH", "/reseller/packages/"+name, body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode == 200 || resp.StatusCode == 204 {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) DeleteResellerPackage(ctx context.Context, name string) error {
+	return c.doDelete(ctx, "/reseller/packages/"+name)
+}
+
 func (c *Client) GetVerificationKey(ctx context.Context) (*VerificationKey, error) {
 	resp, err := c.do(ctx, "GET", "/verification-key", nil)
 	if err != nil {

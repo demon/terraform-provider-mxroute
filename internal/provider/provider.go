@@ -6,6 +6,7 @@ import (
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
 	"github.com/demon/terraform-provider-mxroute/internal/provider/domains"
+	"github.com/demon/terraform-provider-mxroute/internal/provider/reseller"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/provider"
 	"github.com/hashicorp/terraform-plugin-framework/provider/schema"
@@ -88,6 +89,7 @@ func (p *mxrouteProvider) Resources(_ context.Context) []func() resource.Resourc
 		domains.NewEmailAccountResource,
 		domains.NewEmailForwarderResource,
 		domains.NewMailHostingResource,
+		reseller.NewResellerPackageResource,
 	}
 }
 
@@ -99,6 +101,8 @@ func (p *mxrouteProvider) DataSources(_ context.Context) []func() datasource.Dat
 		domains.NewDomainPointersDataSource,
 		domains.NewEmailAccountsDataSource,
 		domains.NewEmailForwardersDataSource,
+		reseller.NewResellerPackageDataSource,
+		reseller.NewResellerPackagesDataSource,
 		NewVerificationKeyDataSource,
 	}
 }
