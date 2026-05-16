@@ -10,7 +10,7 @@ import (
 )
 
 func TestAccResellerUserDataSource(t *testing.T) {
-	env := acctest.PreCheck(t, false)
+	env := acctest.PreCheckReseller(t)
 
 	pkg := tfacctest.RandomWithPrefix("tf-acc")
 	username := fmt.Sprintf("tfa%06d", tfacctest.RandIntRange(0, 999999))

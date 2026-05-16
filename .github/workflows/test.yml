@@ -1,49 +1,48 @@
 # Terraform Provider testing workflow.
 name: Tests
 
-# This GitHub action runs your tests for each pull request and push.
-# Optionally, you can turn it on using a schedule for regular testing.
 on:
   pull_request:
     paths-ignore:
       - "README.md"
+      - "docs/**"
+      - "examples/**"
   push:
     paths-ignore:
       - "README.md"
+      - "docs/**"
+      - "examples/**"
 
-# Testing only needs permissions to read the repository contents.
 permissions:
   contents: read
 
 jobs:
-  # Ensure project builds before running testing matrix
   build:
     name: Build
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6.4.0
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
           go-version-file: "go.mod"
           cache: true
       - run: go mod download
       - run: go build -v .
       - name: Run linters
-        uses: golangci/golangci-lint-action@1e7e51e771db61008b38414a730f564565cf7c20 # v9.2.0
+        uses: golangci/golangci-lint-action@v9
         with:
           version: latest
 
-  generate:
+  Generate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-      - uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6.4.0
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
         with:
           go-version-file: "go.mod"
           cache: true
-      # We need the latest version of Terraform for our documentation generation to use
-      - uses: hashicorp/setup-terraform@5e8dbf3c6d9deaf4193ca7a8fb23f2ac83bb6c85 # v4.0.0
+      - uses: hashicorp/setup-terraform@v4
         with:
           terraform_wrapper: false
       - run: make generate
@@ -74,7 +73,7 @@ jobs:
           terraform_version: ${{ matrix.terraform }}
           terraform_wrapper: false
       - run: go mod download
-      - run: go test -v -cover ./internal/provider/
+      - run: go test -v -cover ./...
         timeout-minutes: 10
         env:
           TF_ACC: "1"
@@ -115,3 +114,26 @@ jobs:
           MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}
           MXROUTE_TEST_DOMAIN: ${{ secrets.MXROUTE_TEST_DOMAIN }}
           MXROUTE_NEW_TEST_DOMAIN: ${{ secrets.MXROUTE_NEW_TEST_DOMAIN }}
+
+  testReseller:
+    name: "Acceptance Tests: Reseller Resources"
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: "go.mod"
+          cache: true
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_wrapper: false
+      - run: go mod download
+      - run: go test -v -cover ./internal/provider/reseller
+        timeout-minutes: 10
+        env:
+          TF_ACC: "1"
+          MXROUTE_RESELLER_SERVER: ${{ secrets.MXROUTE_RESELLER_SERVER }}
+          MXROUTE_RESELLER_USERNAME: ${{ secrets.MXROUTE_RESELLER_USERNAME }}
+          MXROUTE_RESELLER_APIKEY: ${{ secrets.MXROUTE_RESELLER_APIKEY }}

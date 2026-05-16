@@ -8,7 +8,7 @@ import (
 )
 
 func TestAccResellerUsersDataSource(t *testing.T) {
-	env := acctest.PreCheck(t, false)
+	env := acctest.PreCheckReseller(t)
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,

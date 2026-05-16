@@ -10,7 +10,7 @@ import (
 )
 
 func TestAccResellerPackageResource(t *testing.T) {
-	env := acctest.PreCheck(t, false)
+	env := acctest.PreCheckReseller(t)
 
 	name := tfacctest.RandomWithPrefix("tf-acc")
 

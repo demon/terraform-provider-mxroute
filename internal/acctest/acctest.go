@@ -41,6 +41,28 @@ func PreCheck(t *testing.T, requiresDomain bool) Env {
 	return env
 }
 
+// PreCheckReseller loads reseller-scoped MXRoute credentials and skips the
+// test if any are missing. Reseller acceptance tests run against a separate
+// account from the standard ones, so they read MXROUTE_RESELLER_* env vars.
+func PreCheckReseller(t *testing.T) Env {
+	t.Helper()
+	env := Env{
+		Server:   os.Getenv("MXROUTE_RESELLER_SERVER"),
+		Username: os.Getenv("MXROUTE_RESELLER_USERNAME"),
+		APIKey:   os.Getenv("MXROUTE_RESELLER_APIKEY"),
+	}
+	if env.Server == "" {
+		t.Skip("MXROUTE_RESELLER_SERVER must be set")
+	}
+	if env.Username == "" {
+		t.Skip("MXROUTE_RESELLER_USERNAME must be set")
+	}
+	if env.APIKey == "" {
+		t.Skip("MXROUTE_RESELLER_APIKEY must be set")
+	}
+	return env
+}
+
 // PreCheckDomainResource is used by the mxroute_domain resource test, which
 // manages its own dedicated domain (MXROUTE_NEW_TEST_DOMAIN) so it doesn't
 // race against tests that reference the shared MXROUTE_TEST_DOMAIN.
