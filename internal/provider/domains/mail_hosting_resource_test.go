@@ -31,11 +31,13 @@ func TestAccMailHostingResource(t *testing.T) {
 				),
 			},
 			{
-				ConfigFile:        config.StaticFile("testdata/resources/mxroute_mail_hosting.tf"),
-				ConfigVariables:   vars(true),
-				ResourceName:      "mxroute_mail_hosting.test",
-				ImportState:       true,
-				ImportStateVerify: true,
+				ConfigFile:                           config.StaticFile("testdata/resources/mxroute_mail_hosting.tf"),
+				ConfigVariables:                      vars(true),
+				ResourceName:                         "mxroute_mail_hosting.test",
+				ImportState:                          true,
+				ImportStateVerify:                    true,
+				ImportStateId:                        domain,
+				ImportStateVerifyIdentifierAttribute: "domain",
 			},
 			{
 				ConfigFile:      config.StaticFile("testdata/resources/mxroute_mail_hosting.tf"),

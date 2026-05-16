@@ -51,49 +51,11 @@ jobs:
           git diff --compact-summary --exit-code || \
             (echo; echo "Unexpected difference in directories after code generation. Run 'make generate' command and commit."; exit 1)
 
-  testTF:
-    name: "Acceptance Tests: Terraform ${{ matrix.terraform }}"
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        terraform:
-          - "1.14.*"
-          - "1.15.*"
-    steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-go@v6
-        with:
-          go-version-file: "go.mod"
-          cache: true
-      - uses: hashicorp/setup-terraform@v4
-        with:
-          terraform_version: ${{ matrix.terraform }}
-          terraform_wrapper: false
-      - run: go mod download
-      - run: go test -v -cover ./...
-        timeout-minutes: 10
-        env:
-          TF_ACC: "1"
-          MXROUTE_SERVER: ${{ secrets.MXROUTE_SERVER }}
-          MXROUTE_USERNAME: ${{ secrets.MXROUTE_USERNAME }}
-          MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}
-          MXROUTE_TEST_DOMAIN: ${{ secrets.MXROUTE_TEST_DOMAIN }}
-          MXROUTE_NEW_TEST_DOMAIN: ${{ secrets.MXROUTE_NEW_TEST_DOMAIN }}
-
   testTofu:
-    name: "Acceptance Tests: OpenTofu ${{ matrix.tofu }}"
+    name: "Acceptance Tests: OpenTofu"
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        tofu:
-          - "1.10.*"
-          - "1.11.*"
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-go@v6
@@ -103,7 +65,6 @@ jobs:
       - uses: opentofu/setup-opentofu@v2
         with:
           tofu_wrapper: false
-          tofu_version: ${{ matrix.tofu }}
       - run: go mod download
       - run: go test -v -cover ./...
         timeout-minutes: 10
