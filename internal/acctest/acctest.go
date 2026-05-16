@@ -41,26 +41,10 @@ func GetNewTestDomain(t *testing.T) string {
 	return testDomain
 }
 
-// PreCheckReseller loads reseller-scoped MXRoute credentials and skips the
-// test if any are missing. Reseller acceptance tests run against a separate
-// account from the standard ones, so they read MXROUTE_RESELLER_* env vars.
-func PreCheckReseller(t *testing.T) Env {
-	t.Helper()
-	env := Env{
-		Server:   os.Getenv("MXROUTE_RESELLER_SERVER"),
-		Username: os.Getenv("MXROUTE_RESELLER_USERNAME"),
-		APIKey:   os.Getenv("MXROUTE_RESELLER_APIKEY"),
+func PreCheckReseller(t *testing.T) {
+	if v := os.Getenv("MXROUTE_TEST_RESELLER"); v == "" {
+		t.Skip("MXROUTE_TEST_RESELLER is unset, skipping test.")
 	}
-	if env.Server == "" {
-		t.Skip("MXROUTE_RESELLER_SERVER must be set")
-	}
-	if env.Username == "" {
-		t.Skip("MXROUTE_RESELLER_USERNAME must be set")
-	}
-	if env.APIKey == "" {
-		t.Skip("MXROUTE_RESELLER_APIKEY must be set")
-	}
-	return env
 }
 
 func ProtoV6ProviderFactories(p provider.Provider) map[string]func() (tfprotov6.ProviderServer, error) {

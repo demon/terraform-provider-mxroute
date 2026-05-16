@@ -10,8 +10,6 @@ import (
 )
 
 func TestAccResellerPackageResource(t *testing.T) {
-	_ = acctest.PreCheckReseller(t)
-
 	name := tfacctest.RandomWithPrefix("tf-acc")
 
 	createVars := config.Variables{
@@ -34,7 +32,10 @@ func TestAccResellerPackageResource(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
-		PreCheck:                 func() { acctest.PreCheck(t) },
+		PreCheck: func() {
+			acctest.PreCheck(t)
+			acctest.PreCheckReseller(t)
+		},
 		Steps: []resource.TestStep{
 			{
 				ConfigFile:      config.StaticFile("testdata/resources/mxroute_reseller_package.tf"),

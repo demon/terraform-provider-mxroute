@@ -73,8 +73,8 @@ jobs:
           MXROUTE_SERVER: ${{ secrets.MXROUTE_SERVER }}
           MXROUTE_USERNAME: ${{ secrets.MXROUTE_USERNAME }}
           MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}
-          MXROUTE_TEST_DOMAIN: ${{ secrets.MXROUTE_TEST_DOMAIN }}
-          MXROUTE_NEW_TEST_DOMAIN: ${{ secrets.MXROUTE_NEW_TEST_DOMAIN }}
+          MXROUTE_TEST_DOMAIN: "mxroute-terraform-provider-testing.uk"
+          MXROUTE_NEW_TEST_DOMAIN: "mxroute-terraform-provider-testing.fyi"
 
   testReseller:
     name: "Acceptance Tests: Reseller Resources"
@@ -95,6 +95,7 @@ jobs:
         timeout-minutes: 10
         env:
           TF_ACC: "1"
-          MXROUTE_RESELLER_SERVER: ${{ secrets.MXROUTE_RESELLER_SERVER }}
-          MXROUTE_RESELLER_USERNAME: ${{ secrets.MXROUTE_RESELLER_USERNAME }}
-          MXROUTE_RESELLER_APIKEY: ${{ secrets.MXROUTE_RESELLER_APIKEY }}
+          MXROUTE_SERVER: ${{ secrets.MXROUTE_SERVER }}
+          MXROUTE_USERNAME: ${{ secrets.MXROUTE_USERNAME }}
+          MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}
+          # MXROUTE_TEST_RESELLER: ""

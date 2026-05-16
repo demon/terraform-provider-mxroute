@@ -11,14 +11,15 @@ import (
 )
 
 func TestAccResellerUserDataSource(t *testing.T) {
-	_ = acctest.PreCheckReseller(t)
-
 	pkg := tfacctest.RandomWithPrefix("tf-acc")
 	username := fmt.Sprintf("tfa%06d", tfacctest.RandIntRange(0, 999999))
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
-		PreCheck:                 func() { acctest.PreCheck(t) },
+		PreCheck: func() {
+			acctest.PreCheck(t)
+			acctest.PreCheckReseller(t)
+		},
 		Steps: []resource.TestStep{{
 			ConfigFile: config.StaticFile("testdata/datasources/mxroute_reseller_user.tf"),
 			ConfigVariables: config.Variables{

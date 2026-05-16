@@ -11,8 +11,6 @@ import (
 )
 
 func TestAccResellerUserResource(t *testing.T) {
-	_ = acctest.PreCheckReseller(t)
-
 	pkgA := tfacctest.RandomWithPrefix("tf-acc")
 	pkgB := tfacctest.RandomWithPrefix("tf-acc")
 	username := fmt.Sprintf("tfa%06d", tfacctest.RandIntRange(0, 999999))
@@ -30,7 +28,10 @@ func TestAccResellerUserResource(t *testing.T) {
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
-		PreCheck:                 func() { acctest.PreCheck(t) },
+		PreCheck: func() {
+			acctest.PreCheck(t)
+			acctest.PreCheckReseller(t)
+		},
 		Steps: []resource.TestStep{
 			{
 				ConfigFile:      config.StaticFile("testdata/resources/mxroute_reseller_user.tf"),
