@@ -24,7 +24,7 @@ type domainDataSourceModel struct {
 	Name        types.String `tfsdk:"name"`
 	MailHosting types.Bool   `tfsdk:"mail_hosting"`
 	SSLEnabled  types.Bool   `tfsdk:"ssl_enabled"`
-	Pointers    types.List   `tfsdk:"pointers"`
+	Pointers    types.Map    `tfsdk:"pointers"`
 }
 
 func (d *domainDataSource) Metadata(_ context.Context, req datasource.MetadataRequest, resp *datasource.MetadataResponse) {
@@ -47,8 +47,8 @@ func (d *domainDataSource) Schema(_ context.Context, _ datasource.SchemaRequest,
 				MarkdownDescription: "Whether SSL is provisioned for the domain.",
 				Computed:            true,
 			},
-			"pointers": schema.ListAttribute{
-				MarkdownDescription: "Pointer domains (aliases and redirects) targeting this domain.",
+			"pointers": schema.MapAttribute{
+				MarkdownDescription: "Pointer domains targeting this domain, keyed by pointer name. Values are `alias` or `redirect`.",
 				Computed:            true,
 				ElementType:         types.StringType,
 			},
@@ -86,11 +86,16 @@ func (d *domainDataSource) Read(ctx context.Context, req datasource.ReadRequest,
 		return
 	}
 
-	ptrs := dom.Pointers
-	if ptrs == nil {
-		ptrs = []string{}
+	rawPtrs, err := d.client.ListDomainPointers(ctx, name)
+	if err != nil {
+		resp.Diagnostics.AddError("List domain pointers failed", err.Error())
+		return
 	}
-	pointers, diags := types.ListValueFrom(ctx, types.StringType, ptrs)
+	ptrs := make(map[string]string, len(rawPtrs))
+	for _, p := range rawPtrs {
+		ptrs[p.Pointer] = p.Type
+	}
+	pointers, diags := types.MapValueFrom(ctx, types.StringType, ptrs)
 	resp.Diagnostics.Append(diags...)
 	if resp.Diagnostics.HasError() {
 		return

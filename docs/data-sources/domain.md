@@ -36,5 +36,5 @@ output "pointers" {
 ### Read-Only
 
 - `mail_hosting` (Boolean) Whether mail hosting is enabled for the domain.
-- `pointers` (List of String) Pointer domains (aliases and redirects) targeting this domain.
+- `pointers` (Map of String) Pointer domains targeting this domain, keyed by pointer name. Values are `alias` or `redirect`.
 - `ssl_enabled` (Boolean) Whether SSL is provisioned for the domain.

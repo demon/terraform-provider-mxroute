@@ -72,22 +72,17 @@ func (r *domainResource) Create(ctx context.Context, req resource.CreateRequest,
 	}
 
 	name := plan.Name.ValueString()
-	if _, err := r.client.CreateDomain(ctx, name); err != nil {
+	created, err := r.client.CreateDomain(ctx, name)
+	if err != nil {
 		resp.Diagnostics.AddError("Create domain failed", err.Error())
 		return
 	}
-
-	d, err := r.client.GetDomain(ctx, name)
-	if err != nil {
-		resp.Diagnostics.AddError("Read after create failed", err.Error())
-		return
-	}
-	if d == nil {
-		resp.Diagnostics.AddError("Domain missing after create", name)
+	if created == nil {
+		resp.Diagnostics.AddError("Create domain failed", "empty response from API")
 		return
 	}
 
-	plan.SSLEnabled = types.BoolValue(d.SSLEnabled)
+	plan.SSLEnabled = types.BoolValue(created.SSLEnabled)
 	resp.Diagnostics.Append(resp.State.Set(ctx, &plan)...)
 }
 

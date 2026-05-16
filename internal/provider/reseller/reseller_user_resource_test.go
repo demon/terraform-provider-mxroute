@@ -5,55 +5,36 @@ import (
 	"testing"
 
 	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/config"
 	tfacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccResellerUserResource(t *testing.T) {
-	env := acctest.PreCheckReseller(t)
+	_ = acctest.PreCheckReseller(t)
 
 	pkgA := tfacctest.RandomWithPrefix("tf-acc")
 	pkgB := tfacctest.RandomWithPrefix("tf-acc")
 	username := fmt.Sprintf("tfa%06d", tfacctest.RandIntRange(0, 999999))
 
-	packages := fmt.Sprintf(`
-resource "mxroute_reseller_package" "a" {
-  name           = %q
-  quota          = "1"
-  email_accounts = "10"
-}
-
-resource "mxroute_reseller_package" "b" {
-  name           = %q
-  quota          = "2"
-  email_accounts = "20"
-}
-`, pkgA, pkgB)
-
-	create := acctest.ProviderBlock(env) + packages + fmt.Sprintf(`
-resource "mxroute_reseller_user" "test" {
-  username = %q
-  email    = "%s@example.com"
-  password = "InitialP4ss!"
-  package  = mxroute_reseller_package.a.name
-}
-`, username, username)
-
-	update := acctest.ProviderBlock(env) + packages + fmt.Sprintf(`
-resource "mxroute_reseller_user" "test" {
-  username  = %q
-  email     = "%s@example.com"
-  password  = "RotatedP4ss!"
-  package   = mxroute_reseller_package.b.name
-  suspended = true
-}
-`, username, username)
+	vars := func(activePkg, password string, suspended bool) config.Variables {
+		return config.Variables{
+			"package_a":      config.StringVariable(pkgA),
+			"package_b":      config.StringVariable(pkgB),
+			"username":       config.StringVariable(username),
+			"password":       config.StringVariable(password),
+			"active_package": config.StringVariable(activePkg),
+			"suspended":      config.BoolVariable(suspended),
+		}
+	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		PreCheck:                 func() { acctest.PreCheck(t) },
 		Steps: []resource.TestStep{
 			{
-				Config: create,
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_reseller_user.tf"),
+				ConfigVariables: vars(pkgA, "InitialP4ss!", false),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("mxroute_reseller_user.test", "username", username),
 					resource.TestCheckResourceAttr("mxroute_reseller_user.test", "email", username+"@example.com"),
@@ -63,13 +44,16 @@ resource "mxroute_reseller_user" "test" {
 				),
 			},
 			{
-				Config: update,
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_reseller_user.tf"),
+				ConfigVariables: vars(pkgB, "RotatedP4ss!", true),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("mxroute_reseller_user.test", "package", pkgB),
 					resource.TestCheckResourceAttr("mxroute_reseller_user.test", "suspended", "true"),
 				),
 			},
 			{
+				ConfigFile:              config.StaticFile("testdata/resources/mxroute_reseller_user.tf"),
+				ConfigVariables:         vars(pkgB, "RotatedP4ss!", true),
 				ResourceName:            "mxroute_reseller_user.test",
 				ImportState:             true,
 				ImportStateId:           username,

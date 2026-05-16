@@ -1,7 +1,6 @@
 package acctest
 
 import (
-	"fmt"
 	"os"
 	"testing"
 
@@ -14,31 +13,32 @@ type Env struct {
 	Server, Username, APIKey, Domain, NewDomain string
 }
 
-// PreCheck loads MXRoute credentials and test-domain env vars, skipping the
-// test if any are missing. When requiresDomain is true the shared
-// MXROUTE_TEST_DOMAIN must be set.
-func PreCheck(t *testing.T, requiresDomain bool) Env {
-	t.Helper()
-	env := Env{
-		Server:    os.Getenv("MXROUTE_SERVER"),
-		Username:  os.Getenv("MXROUTE_USERNAME"),
-		APIKey:    os.Getenv("MXROUTE_APIKEY"),
-		Domain:    os.Getenv("MXROUTE_TEST_DOMAIN"),
-		NewDomain: os.Getenv("MXROUTE_NEW_TEST_DOMAIN"),
+func PreCheck(t *testing.T) {
+	if v := os.Getenv("MXROUTE_SERVER"); v == "" {
+		t.Fatal("MXROUTE_SERVER must be set for acceptance tests")
 	}
-	if env.Server == "" {
-		t.Skip("MXROUTE_SERVER must be set")
+	if v := os.Getenv("MXROUTE_USERNAME"); v == "" {
+		t.Fatal("MXROUTE_USERNAME must be set for acceptance tests")
 	}
-	if env.Username == "" {
-		t.Skip("MXROUTE_USERNAME must be set")
+	if v := os.Getenv("MXROUTE_APIKEY"); v == "" {
+		t.Fatal("MXROUTE_APIKEY must be set for acceptance tests")
 	}
-	if env.APIKey == "" {
-		t.Skip("MXROUTE_APIKEY must be set")
+}
+
+func GetTestDomain(t *testing.T) string {
+	testDomain := os.Getenv("MXROUTE_TEST_DOMAIN")
+	if testDomain == "" {
+		t.Skip("MXROUTE_TEST_DOMAIN must be set for this test.")
 	}
-	if env.Domain == "" && requiresDomain {
-		t.Skip("MXROUTE_TEST_DOMAIN must be set")
+	return testDomain
+}
+
+func GetNewTestDomain(t *testing.T) string {
+	testDomain := os.Getenv("MXROUTE_NEW_TEST_DOMAIN")
+	if testDomain == "" {
+		t.Skip("MXROUTE_NEW_TEST_DOMAIN must be set for this test.")
 	}
-	return env
+	return testDomain
 }
 
 // PreCheckReseller loads reseller-scoped MXRoute credentials and skips the
@@ -61,28 +61,6 @@ func PreCheckReseller(t *testing.T) Env {
 		t.Skip("MXROUTE_RESELLER_APIKEY must be set")
 	}
 	return env
-}
-
-// PreCheckDomainResource is used by the mxroute_domain resource test, which
-// manages its own dedicated domain (MXROUTE_NEW_TEST_DOMAIN) so it doesn't
-// race against tests that reference the shared MXROUTE_TEST_DOMAIN.
-func PreCheckDomainResource(t *testing.T) Env {
-	t.Helper()
-	env := PreCheck(t, false)
-	if env.NewDomain == "" {
-		t.Skip("MXROUTE_NEW_TEST_DOMAIN must be set")
-	}
-	return env
-}
-
-func ProviderBlock(env Env) string {
-	return fmt.Sprintf(`
-provider "mxroute" {
-  server   = %q
-  username = %q
-  apikey   = %q
-}
-`, env.Server, env.Username, env.APIKey)
 }
 
 func ProtoV6ProviderFactories(p provider.Provider) map[string]func() (tfprotov6.ProviderServer, error) {

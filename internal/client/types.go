@@ -1,10 +1,15 @@
 package client
 
-type Domain struct {
-	Name        string   `json:"domain"`
-	MailHosting bool     `json:"mail_hosting"`
-	SSLEnabled  bool     `json:"ssl_enabled"`
-	Pointers    []string `json:"pointers"`
+// CreateDomainResponse is the response body of POST /domains.
+type CreateDomainResponse struct {
+	SSLEnabled bool `json:"ssl_enabled"`
+}
+
+// GetDomainResponse is the response body of GET /domains/{domain}.
+type GetDomainResponse struct {
+	Name        string `json:"domain"`
+	MailHosting bool   `json:"mail_hosting"`
+	SSLEnabled  bool   `json:"ssl_enabled"`
 }
 
 type CatchAll struct {

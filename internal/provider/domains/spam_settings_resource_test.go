@@ -1,42 +1,45 @@
 package domains_test
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccSpamSettingsResource(t *testing.T) {
-	env := acctest.PreCheck(t, true)
+	domain := acctest.GetTestDomain(t)
 
-	configFor := func(score int) string {
-		return acctest.ProviderBlock(env) + fmt.Sprintf(`
-resource "mxroute_spam_settings" "test" {
-  domain     = %q
-  high_score = %d
-}
-`, env.Domain, score)
+	vars := func(score int) config.Variables {
+		return config.Variables{
+			"domain":     config.StringVariable(domain),
+			"high_score": config.IntegerVariable(score),
+		}
 	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		PreCheck:                 func() { acctest.PreCheck(t) },
 		Steps: []resource.TestStep{
 			{
-				Config: configFor(8),
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_spam_settings.tf"),
+				ConfigVariables: vars(8),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("mxroute_spam_settings.test", "domain", env.Domain),
+					resource.TestCheckResourceAttr("mxroute_spam_settings.test", "domain", domain),
 					resource.TestCheckResourceAttr("mxroute_spam_settings.test", "high_score", "8"),
 				),
 			},
 			{
-				Config: configFor(15),
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_spam_settings.tf"),
+				ConfigVariables: vars(15),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("mxroute_spam_settings.test", "high_score", "15"),
 				),
 			},
 			{
+				ConfigFile:        config.StaticFile("testdata/resources/mxroute_spam_settings.tf"),
+				ConfigVariables:   vars(15),
 				ResourceName:      "mxroute_spam_settings.test",
 				ImportState:       true,
 				ImportStateVerify: true,

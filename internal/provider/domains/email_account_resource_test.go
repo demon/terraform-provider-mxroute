@@ -1,55 +1,58 @@
 package domains_test
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/config"
 	tfacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccEmailAccountResource(t *testing.T) {
-	env := acctest.PreCheck(t, true)
+	domain := acctest.GetTestDomain(t)
 
 	mailbox := tfacctest.RandomWithPrefix("tf-acc")
 
-	emailAccountConfig := func(password string, quota, limit int) string {
-		return acctest.ProviderBlock(env) + fmt.Sprintf(`
-resource "mxroute_email_account" "test" {
-  domain   = %q
-  username = %q
-  password = %q
-  quota    = %d
-  limit    = %d
-}
-`, env.Domain, mailbox, password, quota, limit)
+	vars := func(password string, quota, limit int) config.Variables {
+		return config.Variables{
+			"domain":   config.StringVariable(domain),
+			"username": config.StringVariable(mailbox),
+			"password": config.StringVariable(password),
+			"quota":    config.IntegerVariable(quota),
+			"limit":    config.IntegerVariable(limit),
+		}
 	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		PreCheck:                 func() { acctest.PreCheck(t) },
 		Steps: []resource.TestStep{
 			{
-				Config: emailAccountConfig("Init1Pass!", 1024, 500),
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_email_account.tf"),
+				ConfigVariables: vars("Init1Pass!", 1024, 500),
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("mxroute_email_account.test", "domain", env.Domain),
+					resource.TestCheckResourceAttr("mxroute_email_account.test", "domain", domain),
 					resource.TestCheckResourceAttr("mxroute_email_account.test", "username", mailbox),
 					resource.TestCheckResourceAttr("mxroute_email_account.test", "quota", "1024"),
 					resource.TestCheckResourceAttr("mxroute_email_account.test", "limit", "500"),
-					resource.TestCheckResourceAttr("mxroute_email_account.test", "email", mailbox+"@"+env.Domain),
+					resource.TestCheckResourceAttr("mxroute_email_account.test", "email", mailbox+"@"+domain),
 				),
 			},
 			{
-				Config: emailAccountConfig("Updat3dPass!", 2048, 1000),
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_email_account.tf"),
+				ConfigVariables: vars("Updat3dPass!", 2048, 1000),
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("mxroute_email_account.test", "quota", "2048"),
 					resource.TestCheckResourceAttr("mxroute_email_account.test", "limit", "1000"),
 				),
 			},
 			{
+				ConfigFile:                           config.StaticFile("testdata/resources/mxroute_email_account.tf"),
+				ConfigVariables:                      vars("Updat3dPass!", 2048, 1000),
 				ResourceName:                         "mxroute_email_account.test",
 				ImportState:                          true,
-				ImportStateId:                        env.Domain + "/" + mailbox,
+				ImportStateId:                        domain + "/" + mailbox,
 				ImportStateVerify:                    true,
 				ImportStateVerifyIdentifierAttribute: "email",
 				ImportStateVerifyIgnore:              []string{"password"},

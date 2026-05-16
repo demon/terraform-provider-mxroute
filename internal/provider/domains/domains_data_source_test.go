@@ -4,19 +4,17 @@ import (
 	"testing"
 
 	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccDomainsDataSource(t *testing.T) {
-	env := acctest.PreCheck(t, false)
-
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		PreCheck:                 func() { acctest.PreCheck(t) },
 		Steps: []resource.TestStep{{
-			Config: acctest.ProviderBlock(env) + `
-data "mxroute_domains" "test" {}
-`,
-			Check: resource.TestCheckResourceAttrSet("data.mxroute_domains.test", "domains.#"),
+			ConfigFile: config.StaticFile("testdata/datasources/mxroute_domains.tf"),
+			Check:      resource.TestCheckResourceAttrSet("data.mxroute_domains.test", "domains.#"),
 		}},
 	})
 }

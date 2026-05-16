@@ -1,46 +1,44 @@
 package reseller_test
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/config"
 	tfacctest "github.com/hashicorp/terraform-plugin-testing/helper/acctest"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccResellerPackageResource(t *testing.T) {
-	env := acctest.PreCheckReseller(t)
+	_ = acctest.PreCheckReseller(t)
 
 	name := tfacctest.RandomWithPrefix("tf-acc")
 
-	create := acctest.ProviderBlock(env) + fmt.Sprintf(`
-resource "mxroute_reseller_package" "test" {
-  name             = %q
-  quota            = "5"
-  domains          = "3"
-  email_accounts   = "50"
-  email_forwarders = "100"
-  domain_pointers  = "unlimited"
-}
-`, name)
+	createVars := config.Variables{
+		"name":             config.StringVariable(name),
+		"quota":            config.StringVariable("5"),
+		"domains":          config.StringVariable("3"),
+		"email_accounts":   config.StringVariable("50"),
+		"email_forwarders": config.StringVariable("100"),
+		"domain_pointers":  config.StringVariable("unlimited"),
+	}
 
-	update := acctest.ProviderBlock(env) + fmt.Sprintf(`
-resource "mxroute_reseller_package" "test" {
-  name             = %q
-  quota            = "10"
-  domains          = "unlimited"
-  email_accounts   = "75"
-  email_forwarders = "100"
-  domain_pointers  = "unlimited"
-}
-`, name)
+	updateVars := config.Variables{
+		"name":             config.StringVariable(name),
+		"quota":            config.StringVariable("10"),
+		"domains":          config.StringVariable("unlimited"),
+		"email_accounts":   config.StringVariable("75"),
+		"email_forwarders": config.StringVariable("100"),
+		"domain_pointers":  config.StringVariable("unlimited"),
+	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		PreCheck:                 func() { acctest.PreCheck(t) },
 		Steps: []resource.TestStep{
 			{
-				Config: create,
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_reseller_package.tf"),
+				ConfigVariables: createVars,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("mxroute_reseller_package.test", "name", name),
 					resource.TestCheckResourceAttr("mxroute_reseller_package.test", "quota", "5"),
@@ -50,7 +48,8 @@ resource "mxroute_reseller_package" "test" {
 				),
 			},
 			{
-				Config: update,
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_reseller_package.tf"),
+				ConfigVariables: updateVars,
 				Check: resource.ComposeAggregateTestCheckFunc(
 					resource.TestCheckResourceAttr("mxroute_reseller_package.test", "quota", "10"),
 					resource.TestCheckResourceAttr("mxroute_reseller_package.test", "domains", "unlimited"),
@@ -58,6 +57,8 @@ resource "mxroute_reseller_package" "test" {
 				),
 			},
 			{
+				ConfigFile:        config.StaticFile("testdata/resources/mxroute_reseller_package.tf"),
+				ConfigVariables:   updateVars,
 				ResourceName:      "mxroute_reseller_package.test",
 				ImportState:       true,
 				ImportStateId:     name,

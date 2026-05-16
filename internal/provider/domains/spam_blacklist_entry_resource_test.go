@@ -1,36 +1,40 @@
 package domains_test
 
 import (
-	"fmt"
 	"testing"
 
 	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccSpamBlacklistEntryResource(t *testing.T) {
-	env := acctest.PreCheck(t, true)
+	domain := acctest.GetTestDomain(t)
 	entry := "tf-acc-blacklist@spammer.test"
+
+	vars := config.Variables{
+		"domain": config.StringVariable(domain),
+		"entry":  config.StringVariable(entry),
+	}
 
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		PreCheck:                 func() { acctest.PreCheck(t) },
 		Steps: []resource.TestStep{
 			{
-				Config: acctest.ProviderBlock(env) + fmt.Sprintf(`
-resource "mxroute_spam_blacklist_entry" "test" {
-  domain = %q
-  entry  = %q
-}
-`, env.Domain, entry),
+				ConfigFile:      config.StaticFile("testdata/resources/mxroute_spam_blacklist_entry.tf"),
+				ConfigVariables: vars,
 				Check: resource.ComposeAggregateTestCheckFunc(
-					resource.TestCheckResourceAttr("mxroute_spam_blacklist_entry.test", "domain", env.Domain),
+					resource.TestCheckResourceAttr("mxroute_spam_blacklist_entry.test", "domain", domain),
 					resource.TestCheckResourceAttr("mxroute_spam_blacklist_entry.test", "entry", entry),
 				),
 			},
 			{
+				ConfigFile:        config.StaticFile("testdata/resources/mxroute_spam_blacklist_entry.tf"),
+				ConfigVariables:   vars,
 				ResourceName:      "mxroute_spam_blacklist_entry.test",
 				ImportState:       true,
-				ImportStateId:     env.Domain + "/" + entry,
+				ImportStateId:     domain + "/" + entry,
 				ImportStateVerify: true,
 			},
 		},

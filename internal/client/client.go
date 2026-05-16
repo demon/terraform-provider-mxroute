@@ -126,7 +126,7 @@ func (c *Client) ListDomains(ctx context.Context) ([]string, error) {
 	return doList[string](ctx, c, "/domains")
 }
 
-func (c *Client) GetDomain(ctx context.Context, name string) (*Domain, error) {
+func (c *Client) GetDomain(ctx context.Context, name string) (*GetDomainResponse, error) {
 	resp, err := c.do(ctx, "GET", "/domains/"+name, nil)
 	if err != nil {
 		return nil, err
@@ -139,7 +139,7 @@ func (c *Client) GetDomain(ctx context.Context, name string) (*Domain, error) {
 		return nil, decodeAPIError(resp)
 	}
 	var out struct {
-		Data *Domain `json:"data"`
+		Data *GetDomainResponse `json:"data"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
 		return nil, err
@@ -147,26 +147,24 @@ func (c *Client) GetDomain(ctx context.Context, name string) (*Domain, error) {
 	return out.Data, nil
 }
 
-func (c *Client) CreateDomain(ctx context.Context, name string) (sslEnabled bool, err error) {
+func (c *Client) CreateDomain(ctx context.Context, name string) (*CreateDomainResponse, error) {
 	resp, err := c.do(ctx, "POST", "/domains", struct {
 		Domain string `json:"domain"`
 	}{name})
 	if err != nil {
-		return false, err
+		return nil, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != 201 {
-		return false, decodeAPIError(resp)
+		return nil, decodeAPIError(resp)
 	}
 	var out struct {
-		Data struct {
-			SSLEnabled bool `json:"ssl_enabled"`
-		} `json:"data"`
+		Data *CreateDomainResponse `json:"data"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return false, err
+		return nil, err
 	}
-	return out.Data.SSLEnabled, nil
+	return out.Data, nil
 }
 
 func (c *Client) DeleteDomain(ctx context.Context, name string) error {

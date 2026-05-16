@@ -4,18 +4,16 @@ import (
 	"testing"
 
 	"github.com/demon/terraform-provider-mxroute/internal/acctest"
+	"github.com/hashicorp/terraform-plugin-testing/config"
 	"github.com/hashicorp/terraform-plugin-testing/helper/resource"
 )
 
 func TestAccQuotaEmailDataSource(t *testing.T) {
-	env := acctest.PreCheck(t, false)
-
 	resource.Test(t, resource.TestCase{
 		ProtoV6ProviderFactories: protoV6ProviderFactories,
+		PreCheck:                 func() { acctest.PreCheck(t) },
 		Steps: []resource.TestStep{{
-			Config: acctest.ProviderBlock(env) + `
-data "mxroute_quota_email" "test" {}
-`,
+			ConfigFile: config.StaticFile("testdata/datasources/mxroute_quota_email.tf"),
 			Check: resource.ComposeAggregateTestCheckFunc(
 				resource.TestCheckResourceAttrSet("data.mxroute_quota_email.test", "username"),
 				resource.TestCheckResourceAttrSet("data.mxroute_quota_email.test", "accounts.#"),
