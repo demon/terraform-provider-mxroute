@@ -86,7 +86,7 @@ func (c *Client) doDelete(ctx context.Context, path string) error {
 	return decodeAPIError(resp)
 }
 
-func doList[T any](ctx context.Context, c *Client, path string) ([]T, error) {
+func doGetList[T any](ctx context.Context, c *Client, path string) ([]T, error) {
 	resp, err := c.do(ctx, "GET", path, nil)
 	if err != nil {
 		return nil, err
@@ -107,6 +107,56 @@ func doList[T any](ctx context.Context, c *Client, path string) ([]T, error) {
 	return out.Data, nil
 }
 
+func (c *Client) doPatch(ctx context.Context, path string, body any) error {
+	resp, err := c.do(ctx, "PATCH", path, body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if isOK(resp.StatusCode) {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) doPost(ctx context.Context, path string, body any) error {
+	resp, err := c.do(ctx, "POST", path, body)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if isOK(resp.StatusCode) {
+		return nil
+	}
+	return decodeAPIError(resp)
+}
+
+func (c *Client) doPostNoBody(ctx context.Context, path string) error {
+	return c.doPost(ctx, path, nil)
+}
+
+func doGet[T any](ctx context.Context, c *Client, path string, with404Ok bool) (T, error) {
+	var zero T
+	resp, err := c.do(ctx, "GET", path, nil)
+	if err != nil {
+		return zero, err
+	}
+	defer resp.Body.Close()
+	if with404Ok && resp.StatusCode == 404 {
+		return zero, nil
+	}
+	if resp.StatusCode != 200 {
+		return zero, decodeAPIError(resp)
+	}
+	var out struct {
+		Data T `json:"data"`
+	}
+	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
+		return zero, err
+	}
+	return out.Data, nil
+}
+
 func retryWait(attempt int, reset string) time.Duration {
 	if reset != "" {
 		if ts, err := strconv.ParseInt(reset, 10, 64); err == nil {
@@ -122,29 +172,24 @@ func retryWait(attempt int, reset string) time.Duration {
 	return d
 }
 
+func isOK(code int) bool {
+	// 200-202, 204
+	switch code {
+	case http.StatusOK:
+	case http.StatusCreated:
+	case http.StatusAccepted:
+	case http.StatusNoContent:
+		return true
+	}
+	return false
+}
+
 func (c *Client) ListDomains(ctx context.Context) ([]string, error) {
-	return doList[string](ctx, c, "/domains")
+	return doGetList[string](ctx, c, "/domains")
 }
 
 func (c *Client) GetDomain(ctx context.Context, name string) (*GetDomainResponse, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+name, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *GetDomainResponse `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*GetDomainResponse](ctx, c, "/domains/"+name, true)
 }
 
 func (c *Client) CreateDomain(ctx context.Context, name string) (*CreateDomainResponse, error) {
@@ -172,38 +217,13 @@ func (c *Client) DeleteDomain(ctx context.Context, name string) error {
 }
 
 func (c *Client) SetMailHosting(ctx context.Context, name string, enabled bool) error {
-	resp, err := c.do(ctx, "PATCH", "/domains/"+name+"/mail-status", struct {
+	return c.doPatch(ctx, "/domains/"+name+"/mail-status", struct {
 		Enabled bool `json:"enabled"`
 	}{enabled})
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
 }
 
 func (c *Client) GetCatchAll(ctx context.Context, domain string) (*CatchAll, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/catch-all", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *CatchAll `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*CatchAll](ctx, c, "/domains/"+domain+"/catch-all", true)
 }
 
 func (c *Client) SetCatchAll(ctx context.Context, domain, catchAllType, address string) error {
@@ -214,19 +234,11 @@ func (c *Client) SetCatchAll(ctx context.Context, domain, catchAllType, address 
 	if address != "" {
 		body.Address = &address
 	}
-	resp, err := c.do(ctx, "PATCH", "/domains/"+domain+"/catch-all", body)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
+	return c.doPatch(ctx, "/domains/"+domain+"/catch-all", body)
 }
 
 func (c *Client) ListDomainPointers(ctx context.Context, domain string) ([]DomainPointer, error) {
-	return doList[DomainPointer](ctx, c, "/domains/"+domain+"/pointers")
+	return doGetList[DomainPointer](ctx, c, "/domains/"+domain+"/pointers")
 }
 
 func (c *Client) GetDomainPointer(ctx context.Context, domain, pointer string) (*DomainPointer, error) {
@@ -246,18 +258,10 @@ func (c *Client) GetDomainPointer(ctx context.Context, domain, pointer string) (
 }
 
 func (c *Client) CreateDomainPointer(ctx context.Context, domain, pointer string, alias bool) error {
-	resp, err := c.do(ctx, "POST", "/domains/"+domain+"/pointers", struct {
+	return c.doPost(ctx, "/domains/"+domain+"/pointers", struct {
 		Pointer string `json:"pointer"`
 		Alias   bool   `json:"alias"`
 	}{pointer, alias})
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 201 || resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
 }
 
 func (c *Client) DeleteDomainPointer(ctx context.Context, domain, pointer string) error {
@@ -265,28 +269,11 @@ func (c *Client) DeleteDomainPointer(ctx context.Context, domain, pointer string
 }
 
 func (c *Client) ListEmailAccounts(ctx context.Context, domain string) ([]EmailAccount, error) {
-	return doList[EmailAccount](ctx, c, "/domains/"+domain+"/email-accounts")
+	return doGetList[EmailAccount](ctx, c, "/domains/"+domain+"/email-accounts")
 }
 
 func (c *Client) GetEmailAccount(ctx context.Context, domain, user string) (*EmailAccount, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/email-accounts/"+user, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *EmailAccount `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*EmailAccount](ctx, c, "/domains/"+domain+"/email-accounts/"+user, true)
 }
 
 type CreateEmailAccountRequest struct {
@@ -297,15 +284,7 @@ type CreateEmailAccountRequest struct {
 }
 
 func (c *Client) CreateEmailAccount(ctx context.Context, domain string, body CreateEmailAccountRequest) error {
-	resp, err := c.do(ctx, "POST", "/domains/"+domain+"/email-accounts", body)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 201 || resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
+	return c.doPost(ctx, "/domains/"+domain+"/email-accounts", body)
 }
 
 type UpdateEmailAccountRequest struct {
@@ -315,15 +294,7 @@ type UpdateEmailAccountRequest struct {
 }
 
 func (c *Client) UpdateEmailAccount(ctx context.Context, domain, user string, body UpdateEmailAccountRequest) error {
-	resp, err := c.do(ctx, "PATCH", "/domains/"+domain+"/email-accounts/"+user, body)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 || resp.StatusCode == 204 {
-		return nil
-	}
-	return decodeAPIError(resp)
+	return c.doPatch(ctx, "/domains/"+domain+"/email-accounts/"+user, body)
 }
 
 func (c *Client) DeleteEmailAccount(ctx context.Context, domain, user string) error {
@@ -331,7 +302,7 @@ func (c *Client) DeleteEmailAccount(ctx context.Context, domain, user string) er
 }
 
 func (c *Client) ListForwarders(ctx context.Context, domain string) ([]Forwarder, error) {
-	return doList[Forwarder](ctx, c, "/domains/"+domain+"/forwarders")
+	return doGetList[Forwarder](ctx, c, "/domains/"+domain+"/forwarders")
 }
 
 func (c *Client) GetForwarder(ctx context.Context, domain, alias string) (*Forwarder, error) {
@@ -351,18 +322,10 @@ func (c *Client) GetForwarder(ctx context.Context, domain, alias string) (*Forwa
 }
 
 func (c *Client) CreateForwarder(ctx context.Context, domain, alias string, destinations []string) error {
-	resp, err := c.do(ctx, "POST", "/domains/"+domain+"/forwarders", struct {
+	return c.doPost(ctx, "/domains/"+domain+"/forwarders", struct {
 		Alias        string   `json:"alias"`
 		Destinations []string `json:"destinations"`
 	}{alias, destinations})
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 201 || resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
 }
 
 func (c *Client) DeleteForwarder(ctx context.Context, domain, alias string) error {
@@ -370,53 +333,19 @@ func (c *Client) DeleteForwarder(ctx context.Context, domain, alias string) erro
 }
 
 func (c *Client) GetDNS(ctx context.Context, domain string) (*DNSInfo, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/dns", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *DNSInfo `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*DNSInfo](ctx, c, "/domains/"+domain+"/dns", true)
 }
 
 func (c *Client) ListResellerPackages(ctx context.Context) ([]string, error) {
-	return doList[string](ctx, c, "/reseller/packages")
+	return doGetList[string](ctx, c, "/reseller/packages")
 }
 
 func (c *Client) ListResellerUsers(ctx context.Context) ([]string, error) {
-	return doList[string](ctx, c, "/reseller/users")
+	return doGetList[string](ctx, c, "/reseller/users")
 }
 
 func (c *Client) GetResellerPackage(ctx context.Context, name string) (*ResellerPackage, error) {
-	resp, err := c.do(ctx, "GET", "/reseller/packages/"+name, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *ResellerPackage `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*ResellerPackage](ctx, c, "/reseller/packages/"+name, true)
 }
 
 type CreateResellerPackageRequest struct {
@@ -437,27 +366,11 @@ type UpdateResellerPackageRequest struct {
 }
 
 func (c *Client) CreateResellerPackage(ctx context.Context, body CreateResellerPackageRequest) error {
-	resp, err := c.do(ctx, "POST", "/reseller/packages", body)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 201 || resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
+	return c.doPost(ctx, "/reseller/packages", body)
 }
 
 func (c *Client) UpdateResellerPackage(ctx context.Context, name string, body UpdateResellerPackageRequest) error {
-	resp, err := c.do(ctx, "PATCH", "/reseller/packages/"+name, body)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 || resp.StatusCode == 204 {
-		return nil
-	}
-	return decodeAPIError(resp)
+	return c.doPatch(ctx, "/reseller/packages/"+name, body)
 }
 
 func (c *Client) DeleteResellerPackage(ctx context.Context, name string) error {
@@ -465,24 +378,7 @@ func (c *Client) DeleteResellerPackage(ctx context.Context, name string) error {
 }
 
 func (c *Client) GetResellerUser(ctx context.Context, username string) (*ResellerUser, error) {
-	resp, err := c.do(ctx, "GET", "/reseller/users/"+username, nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *ResellerUser `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*ResellerUser](ctx, c, "/reseller/users/"+username, true)
 }
 
 type CreateResellerUserRequest struct {
@@ -498,27 +394,11 @@ type UpdateResellerUserRequest struct {
 }
 
 func (c *Client) CreateResellerUser(ctx context.Context, body CreateResellerUserRequest) error {
-	resp, err := c.do(ctx, "POST", "/reseller/users", body)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 201 || resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
+	return c.doPost(ctx, "/reseller/users", body)
 }
 
 func (c *Client) UpdateResellerUser(ctx context.Context, username string, body UpdateResellerUserRequest) error {
-	resp, err := c.do(ctx, "PATCH", "/reseller/users/"+username, body)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 || resp.StatusCode == 204 {
-		return nil
-	}
-	return decodeAPIError(resp)
+	return c.doPatch(ctx, "/reseller/users/"+username, body)
 }
 
 func (c *Client) DeleteResellerUser(ctx context.Context, username string) error {
@@ -526,76 +406,31 @@ func (c *Client) DeleteResellerUser(ctx context.Context, username string) error 
 }
 
 func (c *Client) SuspendResellerUser(ctx context.Context, username string) error {
-	return c.postNoBody(ctx, "/reseller/users/"+username+"/suspend")
+	return c.doPostNoBody(ctx, "/reseller/users/"+username+"/suspend")
 }
 
 func (c *Client) UnsuspendResellerUser(ctx context.Context, username string) error {
-	return c.postNoBody(ctx, "/reseller/users/"+username+"/unsuspend")
+	return c.doPostNoBody(ctx, "/reseller/users/"+username+"/unsuspend")
 }
 
 func (c *Client) ChangeResellerUserPackage(ctx context.Context, username, packageName string) error {
-	resp, err := c.do(ctx, "PATCH", "/reseller/users/"+username+"/package", struct {
+	return c.doPatch(ctx, "/reseller/users/"+username+"/package", struct {
 		Package string `json:"package"`
 	}{packageName})
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 || resp.StatusCode == 204 {
-		return nil
-	}
-	return decodeAPIError(resp)
-}
-
-func (c *Client) postNoBody(ctx context.Context, path string) error {
-	resp, err := c.do(ctx, "POST", path, nil)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 || resp.StatusCode == 201 || resp.StatusCode == 204 {
-		return nil
-	}
-	return decodeAPIError(resp)
 }
 
 func (c *Client) GetSpamSettings(ctx context.Context, domain string) (*SpamSettings, error) {
-	resp, err := c.do(ctx, "GET", "/domains/"+domain+"/spam/settings", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 404 {
-		return nil, nil
-	}
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *SpamSettings `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*SpamSettings](ctx, c, "/domains/"+domain+"/spam/settings", true)
 }
 
 func (c *Client) UpdateSpamSettings(ctx context.Context, domain string, highScore int64) error {
-	resp, err := c.do(ctx, "PATCH", "/domains/"+domain+"/spam/settings", struct {
+	return c.doPatch(ctx, "/domains/"+domain+"/spam/settings", struct {
 		HighScore int64 `json:"high_score"`
 	}{highScore})
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 200 || resp.StatusCode == 204 {
-		return nil
-	}
-	return decodeAPIError(resp)
 }
 
 func (c *Client) ListSpamBlacklist(ctx context.Context, domain string) ([]string, error) {
-	return doList[string](ctx, c, "/domains/"+domain+"/spam/blacklist")
+	return doGetList[string](ctx, c, "/domains/"+domain+"/spam/blacklist")
 }
 
 func (c *Client) AddSpamBlacklistEntry(ctx context.Context, domain, entry string) error {
@@ -607,7 +442,7 @@ func (c *Client) DeleteSpamBlacklistEntry(ctx context.Context, domain, entry str
 }
 
 func (c *Client) ListSpamWhitelist(ctx context.Context, domain string) ([]string, error) {
-	return doList[string](ctx, c, "/domains/"+domain+"/spam/whitelist")
+	return doGetList[string](ctx, c, "/domains/"+domain+"/spam/whitelist")
 }
 
 func (c *Client) AddSpamWhitelistEntry(ctx context.Context, domain, entry string) error {
@@ -619,35 +454,13 @@ func (c *Client) DeleteSpamWhitelistEntry(ctx context.Context, domain, entry str
 }
 
 func (c *Client) addSpamEntry(ctx context.Context, domain, list, entry string) error {
-	resp, err := c.do(ctx, "POST", "/domains/"+domain+"/spam/"+list, struct {
+	return c.doPost(ctx, "/domains/"+domain+"/spam/"+list, struct {
 		Entry string `json:"entry"`
 	}{entry})
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode == 201 || resp.StatusCode == 200 {
-		return nil
-	}
-	return decodeAPIError(resp)
 }
 
 func (c *Client) GetVerificationKey(ctx context.Context) (*VerificationKey, error) {
-	resp, err := c.do(ctx, "GET", "/verification-key", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *VerificationKey `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*VerificationKey](ctx, c, "/verification-key", false)
 }
 
 func (c *Client) GetQuota(ctx context.Context) (*Quota, error) {
@@ -667,19 +480,5 @@ func (c *Client) GetQuota(ctx context.Context) (*Quota, error) {
 }
 
 func (c *Client) GetEmailQuota(ctx context.Context) (*EmailQuota, error) {
-	resp, err := c.do(ctx, "GET", "/quota/email", nil)
-	if err != nil {
-		return nil, err
-	}
-	defer resp.Body.Close()
-	if resp.StatusCode != 200 {
-		return nil, decodeAPIError(resp)
-	}
-	var out struct {
-		Data *EmailQuota `json:"data"`
-	}
-	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return nil, err
-	}
-	return out.Data, nil
+	return doGet[*EmailQuota](ctx, c, "/quota/email", false)
 }
