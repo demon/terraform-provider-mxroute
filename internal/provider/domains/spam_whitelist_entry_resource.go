@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"net/http"
+	"slices"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -58,7 +59,7 @@ func (r *spamWhitelistEntryResource) Read(ctx context.Context, req resource.Read
 		resp.Diagnostics.AddError("Read spam whitelist failed", err.Error())
 		return
 	}
-	if !containsString(entries, state.Entry.ValueString()) {
+	if !slices.Contains(entries, state.Entry.ValueString()) {
 		resp.State.RemoveResource(ctx)
 		return
 	}

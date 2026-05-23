@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"slices"
 	"strings"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
@@ -70,7 +71,7 @@ func (r *spamBlacklistEntryResource) Read(ctx context.Context, req resource.Read
 		resp.Diagnostics.AddError("Read spam blacklist failed", err.Error())
 		return
 	}
-	if !containsString(entries, state.Entry.ValueString()) {
+	if !slices.Contains(entries, state.Entry.ValueString()) {
 		resp.State.RemoveResource(ctx)
 		return
 	}
@@ -146,13 +147,4 @@ func importSpamListEntry(ctx context.Context, req resource.ImportStateRequest, r
 	}
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("domain"), domain)...)
 	resp.Diagnostics.Append(resp.State.SetAttribute(ctx, path.Root("entry"), entry)...)
-}
-
-func containsString(haystack []string, needle string) bool {
-	for _, s := range haystack {
-		if s == needle {
-			return true
-		}
-	}
-	return false
 }
