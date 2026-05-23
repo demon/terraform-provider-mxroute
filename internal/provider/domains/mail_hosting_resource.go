@@ -3,10 +3,10 @@ package domains
 import (
 	"context"
 	"errors"
-	"fmt"
 	"net/http"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
+	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -55,15 +55,7 @@ func (r *mailHostingResource) Schema(_ context.Context, _ resource.SchemaRequest
 }
 
 func (r *mailHostingResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	if req.ProviderData == nil {
-		return
-	}
-	c, ok := req.ProviderData.(*client.Client)
-	if !ok {
-		resp.Diagnostics.AddError("Unexpected provider data", fmt.Sprintf("got %T", req.ProviderData))
-		return
-	}
-	r.client = c
+	r.client = providerutil.ResourceClient(req, resp)
 }
 
 func (r *mailHostingResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

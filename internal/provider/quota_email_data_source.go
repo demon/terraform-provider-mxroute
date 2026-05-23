@@ -2,9 +2,9 @@ package provider
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
+	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/datasource"
 	"github.com/hashicorp/terraform-plugin-framework/datasource/schema"
@@ -64,15 +64,7 @@ func (d *quotaEmailDataSource) Schema(_ context.Context, _ datasource.SchemaRequ
 }
 
 func (d *quotaEmailDataSource) Configure(_ context.Context, req datasource.ConfigureRequest, resp *datasource.ConfigureResponse) {
-	if req.ProviderData == nil {
-		return
-	}
-	c, ok := req.ProviderData.(*client.Client)
-	if !ok {
-		resp.Diagnostics.AddError("Unexpected provider data", fmt.Sprintf("got %T", req.ProviderData))
-		return
-	}
-	d.client = c
+	d.client = providerutil.DataSourceClient(req, resp)
 }
 
 func (d *quotaEmailDataSource) Read(ctx context.Context, _ datasource.ReadRequest, resp *datasource.ReadResponse) {

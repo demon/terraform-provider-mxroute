@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
+	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -65,15 +66,7 @@ func (r *domainPointerResource) Schema(_ context.Context, _ resource.SchemaReque
 }
 
 func (r *domainPointerResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	if req.ProviderData == nil {
-		return
-	}
-	c, ok := req.ProviderData.(*client.Client)
-	if !ok {
-		resp.Diagnostics.AddError("Unexpected provider data", fmt.Sprintf("got %T", req.ProviderData))
-		return
-	}
-	r.client = c
+	r.client = providerutil.ResourceClient(req, resp)
 }
 
 func (r *domainPointerResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

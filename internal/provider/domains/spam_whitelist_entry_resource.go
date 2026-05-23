@@ -7,6 +7,7 @@ import (
 	"slices"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
+	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 )
 
@@ -32,7 +33,7 @@ func (r *spamWhitelistEntryResource) Schema(_ context.Context, _ resource.Schema
 }
 
 func (r *spamWhitelistEntryResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	r.client = configureSpamClient(req, resp)
+	r.client = providerutil.ResourceClient(req, resp)
 }
 
 func (r *spamWhitelistEntryResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {

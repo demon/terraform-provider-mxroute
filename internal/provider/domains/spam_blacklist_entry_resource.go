@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
+	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
@@ -44,7 +45,7 @@ func (r *spamBlacklistEntryResource) Schema(_ context.Context, _ resource.Schema
 }
 
 func (r *spamBlacklistEntryResource) Configure(_ context.Context, req resource.ConfigureRequest, resp *resource.ConfigureResponse) {
-	r.client = configureSpamClient(req, resp)
+	r.client = providerutil.ResourceClient(req, resp)
 }
 
 func (r *spamBlacklistEntryResource) Create(ctx context.Context, req resource.CreateRequest, resp *resource.CreateResponse) {
@@ -122,18 +123,6 @@ func spamListEntrySchema(list string) schema.Schema {
 			},
 		},
 	}
-}
-
-func configureSpamClient(req resource.ConfigureRequest, resp *resource.ConfigureResponse) *client.Client {
-	if req.ProviderData == nil {
-		return nil
-	}
-	c, ok := req.ProviderData.(*client.Client)
-	if !ok {
-		resp.Diagnostics.AddError("Unexpected provider data", fmt.Sprintf("got %T", req.ProviderData))
-		return nil
-	}
-	return c
 }
 
 func importSpamListEntry(ctx context.Context, req resource.ImportStateRequest, resp *resource.ImportStateResponse) {
