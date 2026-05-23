@@ -11,9 +11,19 @@ import (
 	"time"
 )
 
-const baseURL = "https://api.mxroute.com"
+const (
+	baseURL = "https://api.mxroute.com"
+
+	// defaultHTTPTimeout bounds a single API call (including TLS handshake)
+	// so a stuck connection can't hang a terraform run indefinitely.
+	defaultHTTPTimeout = 60 * time.Second
+
+	maxAttempts   = 5
+	maxRetryDelay = 30 * time.Second
+)
 
 type Client struct {
+	baseURL  string
 	server   string
 	username string
 	apiKey   string
@@ -22,10 +32,11 @@ type Client struct {
 
 func New(server, username, apiKey string) *Client {
 	return &Client{
+		baseURL:  baseURL,
 		server:   server,
 		username: username,
 		apiKey:   apiKey,
-		http:     &http.Client{},
+		http:     &http.Client{Timeout: defaultHTTPTimeout},
 	}
 }
 
@@ -39,9 +50,8 @@ func (c *Client) do(ctx context.Context, method, path string, body any) (*http.R
 		buf = b
 	}
 
-	const maxAttempts = 5
-	for attempt := 0; attempt < maxAttempts; attempt++ {
-		req, err := http.NewRequestWithContext(ctx, method, baseURL+path, bytes.NewReader(buf))
+	for attempt := range maxAttempts {
+		req, err := http.NewRequestWithContext(ctx, method, c.baseURL+path, bytes.NewReader(buf))
 		if err != nil {
 			return nil, err
 		}
@@ -61,14 +71,19 @@ func (c *Client) do(ctx context.Context, method, path string, body any) (*http.R
 			return resp, nil
 		}
 
-		resp.Body.Close()
 		if attempt == maxAttempts-1 {
-			return nil, fmt.Errorf("%s %s: HTTP %d after %d attempts", method, path, resp.StatusCode, maxAttempts)
+			// Decode the API error envelope so callers can errors.As(*APIError)
+			// instead of getting a bare string after retries exhaust.
+			apiErr := decodeAPIError(resp)
+			resp.Body.Close()
+			return nil, fmt.Errorf("%s %s: giving up after %d attempts: %w", method, path, maxAttempts, apiErr)
 		}
+		wait := retryWait(attempt, resp.Header.Get("X-RateLimit-Reset"))
+		resp.Body.Close()
 		select {
 		case <-ctx.Done():
 			return nil, ctx.Err()
-		case <-time.After(retryWait(attempt, resp.Header.Get("X-RateLimit-Reset"))):
+		case <-time.After(wait):
 		}
 	}
 	return nil, fmt.Errorf("%s %s: exhausted retries", method, path)
@@ -166,19 +181,15 @@ func retryWait(attempt int, reset string) time.Duration {
 		}
 	}
 	d := time.Duration(1<<uint(attempt)) * time.Second
-	if d > 30*time.Second {
-		return 30 * time.Second
+	if d > maxRetryDelay {
+		return maxRetryDelay
 	}
 	return d
 }
 
 func isOK(code int) bool {
-	// 200-202, 204
 	switch code {
-	case http.StatusOK:
-	case http.StatusCreated:
-	case http.StatusAccepted:
-	case http.StatusNoContent:
+	case http.StatusOK, http.StatusCreated, http.StatusAccepted, http.StatusNoContent:
 		return true
 	}
 	return false

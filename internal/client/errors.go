@@ -28,7 +28,15 @@ func decodeAPIError(resp *http.Response) error {
 			Field   string `json:"field"`
 		} `json:"error"`
 	}
-	_ = json.NewDecoder(resp.Body).Decode(&env)
+	// A malformed body shouldn't mask the HTTP status, but it shouldn't be
+	// silently swallowed either — surface it in the message for debuggability.
+	if err := json.NewDecoder(resp.Body).Decode(&env); err != nil {
+		return &APIError{
+			Code:       "UNKNOWN",
+			Message:    fmt.Sprintf("HTTP %d (failed to decode error body: %v)", resp.StatusCode, err),
+			HTTPStatus: resp.StatusCode,
+		}
+	}
 	if env.Error != nil {
 		return &APIError{
 			Code:       env.Error.Code,
