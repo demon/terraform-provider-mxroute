@@ -15,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -115,6 +116,7 @@ func spamListEntrySchema(list string) schema.Schema {
 				MarkdownDescription: fmt.Sprintf("Domain whose %s the entry belongs to. Must already exist on the account.", list),
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"entry": schema.StringAttribute{
 				MarkdownDescription: "Email address or wildcard pattern (e.g. `*@example.com`).",

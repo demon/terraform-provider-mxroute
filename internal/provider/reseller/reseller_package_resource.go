@@ -2,14 +2,17 @@ package reseller
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
 	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -47,31 +50,42 @@ func (r *resellerPackageResource) Schema(_ context.Context, _ resource.SchemaReq
 				MarkdownDescription: "Package name. Letters, numbers, underscores, and hyphens.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(
+						regexp.MustCompile(`^[A-Za-z0-9_-]+$`),
+						"must contain only letters, digits, `_`, and `-`",
+					),
+				},
 			},
 			"quota": schema.StringAttribute{
 				MarkdownDescription: "Mailbox disk quota in GB, or `unlimited`. Defaults to `\"1\"` server-side when omitted.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.String{providerutil.NumericOrUnlimited()},
 			},
 			"domains": schema.StringAttribute{
 				MarkdownDescription: "Maximum number of domains, or `unlimited`. Defaults to `\"1\"` server-side when omitted.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.String{providerutil.NumericOrUnlimited()},
 			},
 			"email_accounts": schema.StringAttribute{
 				MarkdownDescription: "Maximum number of email accounts, or `unlimited`. Defaults to `\"100\"` server-side when omitted.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.String{providerutil.NumericOrUnlimited()},
 			},
 			"email_forwarders": schema.StringAttribute{
 				MarkdownDescription: "Maximum number of email forwarders, or `unlimited`. Defaults to `\"100\"` server-side when omitted.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.String{providerutil.NumericOrUnlimited()},
 			},
 			"domain_pointers": schema.StringAttribute{
 				MarkdownDescription: "Maximum number of domain pointers, or `unlimited`. Defaults to `\"10\"` server-side when omitted.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.String{providerutil.NumericOrUnlimited()},
 			},
 		},
 	}

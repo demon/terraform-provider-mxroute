@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -45,6 +46,7 @@ func (r *mailHostingResource) Schema(_ context.Context, _ resource.SchemaRequest
 				MarkdownDescription: "Domain to manage mail hosting for. Must already exist on the account.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"enabled": schema.BoolAttribute{
 				MarkdownDescription: "Whether mail hosting is enabled for the domain.",

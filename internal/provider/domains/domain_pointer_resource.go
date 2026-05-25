@@ -14,6 +14,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -48,11 +49,13 @@ func (r *domainPointerResource) Schema(_ context.Context, _ resource.SchemaReque
 				MarkdownDescription: "Target domain that the pointer resolves to (must exist on the account).",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"pointer": schema.StringAttribute{
 				MarkdownDescription: "Pointer domain that aliases or redirects to `domain`.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"alias": schema.BoolAttribute{
 				MarkdownDescription: "If `true`, the pointer is an alias (mail accepted under the pointer name). If `false`, it is a redirect. Defaults to `true`.",

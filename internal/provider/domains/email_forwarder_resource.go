@@ -7,6 +7,7 @@ import (
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
 	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
+	"github.com/hashicorp/terraform-plugin-framework-validators/setvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/attr"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
@@ -14,6 +15,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/setplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -49,17 +51,20 @@ func (r *emailForwarderResource) Schema(_ context.Context, _ resource.SchemaRequ
 				MarkdownDescription: "Domain the forwarder belongs to.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"alias": schema.StringAttribute{
 				MarkdownDescription: "Local part of the forwarder address (before the `@`).",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.LocalPart()},
 			},
 			"destinations": schema.SetAttribute{
 				MarkdownDescription: "Set of destination email addresses (or `:blackhole:` / `:fail:`).",
 				Required:            true,
 				ElementType:         types.StringType,
 				PlanModifiers:       []planmodifier.Set{setplanmodifier.RequiresReplace()},
+				Validators:          []validator.Set{setvalidator.SizeAtLeast(1)},
 			},
 			"email": schema.StringAttribute{
 				MarkdownDescription: "Full forwarder address (`alias@domain`). Server-computed.",

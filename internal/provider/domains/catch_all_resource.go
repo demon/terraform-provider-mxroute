@@ -59,6 +59,7 @@ func (r *catchAllResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 				MarkdownDescription: "Domain to manage the catch-all setting for. Must already exist on the account.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"type": schema.StringAttribute{
 				MarkdownDescription: "Catch-all behaviour: `fail` rejects unknown recipients, `blackhole` silently discards them, `address` forwards them to `address`.",
@@ -70,6 +71,7 @@ func (r *catchAllResource) Schema(_ context.Context, _ resource.SchemaRequest, r
 			"address": schema.StringAttribute{
 				MarkdownDescription: "Destination email when `type = \"address\"`. Required in that case; must be unset otherwise.",
 				Optional:            true,
+				Validators:          []validator.String{providerutil.Email()},
 			},
 			"description": schema.StringAttribute{
 				MarkdownDescription: "Human-readable description of the current catch-all setting. Server-managed.",

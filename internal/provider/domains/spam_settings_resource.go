@@ -46,6 +46,7 @@ func (r *spamSettingsResource) Schema(_ context.Context, _ resource.SchemaReques
 				MarkdownDescription: "Domain to manage spam settings for. Must already exist on the account.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"high_score": schema.Int64Attribute{
 				MarkdownDescription: "Spam score threshold (1-50) above which messages are auto-deleted.",

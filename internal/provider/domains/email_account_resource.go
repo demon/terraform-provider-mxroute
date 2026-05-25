@@ -7,11 +7,14 @@ import (
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
 	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
+	"github.com/hashicorp/terraform-plugin-framework-validators/int64validator"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -52,26 +55,31 @@ func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaReques
 				MarkdownDescription: "Domain the mailbox belongs to.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.DomainName()},
 			},
 			"username": schema.StringAttribute{
 				MarkdownDescription: "Local part of the email address (before the `@`).",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.LocalPart()},
 			},
 			"password": schema.StringAttribute{
 				MarkdownDescription: "Mailbox password. Must be at least 8 characters and include uppercase, lowercase, and a digit.",
 				Required:            true,
 				Sensitive:           true,
+				Validators:          []validator.String{stringvalidator.LengthAtLeast(8)},
 			},
 			"quota": schema.Int64Attribute{
 				MarkdownDescription: "Storage quota in MB. `0` means unlimited. Defaults to `1024` server-side when omitted.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.Int64{int64validator.AtLeast(0)},
 			},
 			"limit": schema.Int64Attribute{
 				MarkdownDescription: "Daily outbound send limit. Defaults to `9600` server-side when omitted.",
 				Optional:            true,
 				Computed:            true,
+				Validators:          []validator.Int64{int64validator.AtLeast(0)},
 			},
 			"email": schema.StringAttribute{
 				MarkdownDescription: "Full email address (`username@domain`). Server-computed.",

@@ -2,15 +2,18 @@ package reseller
 
 import (
 	"context"
+	"regexp"
 
 	"github.com/demon/terraform-provider-mxroute/internal/client"
 	"github.com/demon/terraform-provider-mxroute/internal/providerutil"
+	"github.com/hashicorp/terraform-plugin-framework-validators/stringvalidator"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/booldefault"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/schema/validator"
 	"github.com/hashicorp/terraform-plugin-framework/types"
 )
 
@@ -51,16 +54,24 @@ func (r *resellerUserResource) Schema(_ context.Context, _ resource.SchemaReques
 				MarkdownDescription: "DirectAdmin username. 1–10 chars, lowercase letters, numbers, and underscores.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators: []validator.String{
+					stringvalidator.RegexMatches(
+						regexp.MustCompile(`^[a-z0-9_]{1,10}$`),
+						"must be 1–10 chars: lowercase letters, digits, and underscores only",
+					),
+				},
 			},
 			"email": schema.StringAttribute{
 				MarkdownDescription: "Contact email address. Immutable after creation.",
 				Required:            true,
 				PlanModifiers:       []planmodifier.String{stringplanmodifier.RequiresReplace()},
+				Validators:          []validator.String{providerutil.Email()},
 			},
 			"password": schema.StringAttribute{
 				MarkdownDescription: "Account password. Minimum 8 characters.",
 				Required:            true,
 				Sensitive:           true,
+				Validators:          []validator.String{stringvalidator.LengthAtLeast(8)},
 			},
 			"package": schema.StringAttribute{
 				MarkdownDescription: "Name of the package assigned to the user.",
