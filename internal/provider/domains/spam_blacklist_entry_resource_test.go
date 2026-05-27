@@ -9,6 +9,7 @@ import (
 )
 
 func TestAccSpamBlacklistEntryResource(t *testing.T) {
+	t.Skip("Spam write endpoints are currently 500'ing. Skipping test...")
 	domain := acctest.GetTestDomain(t)
 	entry := "tf-acc-blacklist@spammer.test"
 

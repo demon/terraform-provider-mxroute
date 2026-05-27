@@ -34,7 +34,8 @@ jobs:
         with:
           version: latest
 
-  Generate:
+  generate:
+    name: Check generated docs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -51,8 +52,24 @@ jobs:
           git diff --compact-summary --exit-code || \
             (echo; echo "Unexpected difference in directories after code generation. Run 'make generate' command and commit."; exit 1)
 
-  testTofu:
-    name: "Acceptance Tests: OpenTofu"
+  unit:
+    name: Client tests
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: "go.mod"
+          cache: true
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_wrapper: false
+      - run: go mod download
+      - run: go test -v -cover ./internal/client
+
+  acceptance-provider:
+    name: "Acceptance Tests - provider"
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -66,7 +83,29 @@ jobs:
         with:
           tofu_wrapper: false
       - run: go mod download
-      - run: go test -v -cover ./...
+      - run: go test -v -cover ./internal/provider
+        env:
+          TF_ACC: "1"
+          MXROUTE_SERVER: ${{ secrets.MXROUTE_SERVER }}
+          MXROUTE_USERNAME: ${{ secrets.MXROUTE_USERNAME }}
+          MXROUTE_APIKEY: ${{ secrets.MXROUTE_APIKEY }}
+
+  acceptance-provider-domains:
+    name: "Acceptance Tests - provider/domains"
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: "go.mod"
+          cache: true
+      - uses: opentofu/setup-opentofu@v2
+        with:
+          tofu_wrapper: false
+      - run: go mod download
+      - run: go test -v -cover ./internal/provider/domains
         timeout-minutes: 10
         env:
           TF_ACC: "1"
@@ -76,8 +115,8 @@ jobs:
           MXROUTE_TEST_DOMAIN: "mxroute-terraform-provider-testing.uk"
           MXROUTE_NEW_TEST_DOMAIN: "mxroute-terraform-provider-testing.fyi"
 
-  testReseller:
-    name: "Acceptance Tests: Reseller Resources"
+  acceptance-provider-reseller:
+    name: "Acceptance Tests: provider/reseller"
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15

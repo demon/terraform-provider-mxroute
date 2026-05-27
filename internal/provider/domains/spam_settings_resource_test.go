@@ -9,6 +9,7 @@ import (
 )
 
 func TestAccSpamSettingsResource(t *testing.T) {
+	t.Skip("Spam write endpoints are currently 500'ing. Skipping test...")
 	domain := acctest.GetTestDomain(t)
 
 	vars := func(score int) config.Variables {
