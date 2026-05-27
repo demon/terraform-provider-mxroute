@@ -3,12 +3,12 @@
 page_title: "mxroute_reseller_packages Data Source - mxroute"
 subcategory: ""
 description: |-
-  Lists the names of all reseller account packages. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a FORBIDDEN error from the API.
+  Lists the names of all reseller account packages. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a FORBIDDEN error from the API.
 ---
 
 # mxroute_reseller_packages (Data Source)
 
-Lists the names of all reseller account packages. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
+Lists the names of all reseller account packages. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
 
 ## Example Usage
 

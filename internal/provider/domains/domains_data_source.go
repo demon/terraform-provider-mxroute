@@ -30,7 +30,7 @@ func (d *domainsDataSource) Metadata(_ context.Context, req datasource.MetadataR
 
 func (d *domainsDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Lists all domains on the MXRoute account.",
+		MarkdownDescription: "Lists all domains on the MXroute account.",
 		Attributes: map[string]schema.Attribute{
 			"domains": schema.ListAttribute{
 				MarkdownDescription: "Domain names on the account.",

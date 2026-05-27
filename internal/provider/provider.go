@@ -33,7 +33,7 @@ func (p *mxrouteProvider) Metadata(_ context.Context, _ provider.MetadataRequest
 
 func (p *mxrouteProvider) Schema(_ context.Context, _ provider.SchemaRequest, resp *provider.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages domains on an MXRoute email hosting account.",
+		MarkdownDescription: "Manages domains on an MXroute email hosting account.",
 		Attributes: map[string]schema.Attribute{
 			"server": schema.StringAttribute{
 				MarkdownDescription: "Mail server hostname (e.g. `eagle.mxlogin.com`). May also be set via `MXROUTE_SERVER`.",

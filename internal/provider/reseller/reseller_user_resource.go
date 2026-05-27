@@ -48,7 +48,7 @@ func (r *resellerUserResource) Metadata(_ context.Context, req resource.Metadata
 
 func (r *resellerUserResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a user under the reseller account. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.",
+		MarkdownDescription: "Manages a user under the reseller account. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.",
 		Attributes: map[string]schema.Attribute{
 			"username": schema.StringAttribute{
 				MarkdownDescription: "DirectAdmin username. 1–10 chars, lowercase letters, numbers, and underscores.",

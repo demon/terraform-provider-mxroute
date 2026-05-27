@@ -3,12 +3,12 @@
 page_title: "mxroute_reseller_user Data Source - mxroute"
 subcategory: ""
 description: |-
-  Reads a single user under the reseller account. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a FORBIDDEN error from the API.
+  Reads a single user under the reseller account. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a FORBIDDEN error from the API.
 ---
 
 # mxroute_reseller_user (Data Source)
 
-Reads a single user under the reseller account. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
+Reads a single user under the reseller account. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
 
 ## Example Usage
 

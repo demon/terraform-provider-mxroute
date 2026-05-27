@@ -3,12 +3,12 @@
 page_title: "mxroute_reseller_user Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages a user under the reseller account. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a FORBIDDEN error from the API.
+  Manages a user under the reseller account. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a FORBIDDEN error from the API.
 ---
 
 # mxroute_reseller_user (Resource)
 
-Manages a user under the reseller account. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
+Manages a user under the reseller account. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
 
 ## Example Usage
 

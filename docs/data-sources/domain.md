@@ -3,12 +3,12 @@
 page_title: "mxroute_domain Data Source - mxroute"
 subcategory: ""
 description: |-
-  Reads a single domain from the MXRoute account.
+  Reads a single domain from the MXroute account.
 ---
 
 # mxroute_domain (Data Source)
 
-Reads a single domain from the MXRoute account.
+Reads a single domain from the MXroute account.
 
 ## Example Usage
 

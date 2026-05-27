@@ -1,6 +1,3 @@
-// ©️ 2026. MXRoute Provider Authors
-// SPDX-License-Identifier: MIT
-
 //go:build generate
 
 package tools

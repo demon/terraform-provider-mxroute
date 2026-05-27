@@ -44,7 +44,7 @@ func (r *resellerPackageResource) Metadata(_ context.Context, req resource.Metad
 
 func (r *resellerPackageResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a reseller account package. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API. Each setting accepts either a numeric string or the literal `\"unlimited\"`.",
+		MarkdownDescription: "Manages a reseller account package. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API. Each setting accepts either a numeric string or the literal `\"unlimited\"`.",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Package name. Letters, numbers, underscores, and hyphens.",

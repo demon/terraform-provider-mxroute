@@ -3,12 +3,12 @@
 page_title: "mxroute_reseller_package Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages a reseller account package. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a FORBIDDEN error from the API. Each setting accepts either a numeric string or the literal "unlimited".
+  Manages a reseller account package. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a FORBIDDEN error from the API. Each setting accepts either a numeric string or the literal "unlimited".
 ---
 
 # mxroute_reseller_package (Resource)
 
-Manages a reseller account package. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API. Each setting accepts either a numeric string or the literal `"unlimited"`.
+Manages a reseller account package. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API. Each setting accepts either a numeric string or the literal `"unlimited"`.
 
 ## Example Usage
 

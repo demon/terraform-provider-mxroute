@@ -40,7 +40,7 @@ func (r *mailHostingResource) Metadata(_ context.Context, req resource.MetadataR
 
 func (r *mailHostingResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages the mail hosting toggle for an MXRoute domain. Destroying this resource disables mail hosting for the domain; it does not remove the domain itself.",
+		MarkdownDescription: "Manages the mail hosting toggle for an MXroute domain. Destroying this resource disables mail hosting for the domain; it does not remove the domain itself.",
 		Attributes: map[string]schema.Attribute{
 			"domain": schema.StringAttribute{
 				MarkdownDescription: "Domain to manage mail hosting for. Must already exist on the account.",

@@ -3,12 +3,12 @@
 page_title: "mxroute_mail_hosting Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages the mail hosting toggle for an MXRoute domain. Destroying this resource disables mail hosting for the domain; it does not remove the domain itself.
+  Manages the mail hosting toggle for an MXroute domain. Destroying this resource disables mail hosting for the domain; it does not remove the domain itself.
 ---
 
 # mxroute_mail_hosting (Resource)
 
-Manages the mail hosting toggle for an MXRoute domain. Destroying this resource disables mail hosting for the domain; it does not remove the domain itself.
+Manages the mail hosting toggle for an MXroute domain. Destroying this resource disables mail hosting for the domain; it does not remove the domain itself.
 
 ## Example Usage
 

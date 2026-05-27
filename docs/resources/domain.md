@@ -3,12 +3,12 @@
 page_title: "mxroute_domain Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages a domain on an MXRoute account. Use mxroute_mail_hosting to toggle mail routing for the domain.
+  Manages a domain on an MXroute account. Use mxroute_mail_hosting to toggle mail routing for the domain.
 ---
 
 # mxroute_domain (Resource)
 
-Manages a domain on an MXRoute account. Use `mxroute_mail_hosting` to toggle mail routing for the domain.
+Manages a domain on an MXroute account. Use `mxroute_mail_hosting` to toggle mail routing for the domain.
 
 ## Example Usage
 

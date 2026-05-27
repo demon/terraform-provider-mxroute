@@ -43,7 +43,7 @@ func (r *domainPointerResource) Metadata(_ context.Context, req resource.Metadat
 
 func (r *domainPointerResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a domain pointer (alias or redirect) targeting an MXRoute-hosted domain.",
+		MarkdownDescription: "Manages a domain pointer (alias or redirect) targeting an MXroute-hosted domain.",
 		Attributes: map[string]schema.Attribute{
 			"domain": schema.StringAttribute{
 				MarkdownDescription: "Target domain that the pointer resolves to (must exist on the account).",

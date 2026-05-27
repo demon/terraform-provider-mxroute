@@ -3,12 +3,12 @@
 page_title: "mxroute_domain_pointer Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages a domain pointer (alias or redirect) targeting an MXRoute-hosted domain.
+  Manages a domain pointer (alias or redirect) targeting an MXroute-hosted domain.
 ---
 
 # mxroute_domain_pointer (Resource)
 
-Manages a domain pointer (alias or redirect) targeting an MXRoute-hosted domain.
+Manages a domain pointer (alias or redirect) targeting an MXroute-hosted domain.
 
 ## Example Usage
 

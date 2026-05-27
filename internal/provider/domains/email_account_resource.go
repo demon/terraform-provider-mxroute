@@ -49,7 +49,7 @@ func (r *emailAccountResource) Metadata(_ context.Context, req resource.Metadata
 
 func (r *emailAccountResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an email account (mailbox) on an MXRoute-hosted domain.",
+		MarkdownDescription: "Manages an email account (mailbox) on an MXroute-hosted domain.",
 		Attributes: map[string]schema.Attribute{
 			"domain": schema.StringAttribute{
 				MarkdownDescription: "Domain the mailbox belongs to.",

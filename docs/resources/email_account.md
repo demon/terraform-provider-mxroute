@@ -3,12 +3,12 @@
 page_title: "mxroute_email_account Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages an email account (mailbox) on an MXRoute-hosted domain.
+  Manages an email account (mailbox) on an MXroute-hosted domain.
 ---
 
 # mxroute_email_account (Resource)
 
-Manages an email account (mailbox) on an MXRoute-hosted domain.
+Manages an email account (mailbox) on an MXroute-hosted domain.
 
 ## Example Usage
 

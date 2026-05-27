@@ -38,7 +38,7 @@ func (r *domainResource) Metadata(_ context.Context, req resource.MetadataReques
 
 func (r *domainResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages a domain on an MXRoute account. Use `mxroute_mail_hosting` to toggle mail routing for the domain.",
+		MarkdownDescription: "Manages a domain on an MXroute account. Use `mxroute_mail_hosting` to toggle mail routing for the domain.",
 		Attributes: map[string]schema.Attribute{
 			"name": schema.StringAttribute{
 				MarkdownDescription: "Domain name (e.g. `example.com`).",

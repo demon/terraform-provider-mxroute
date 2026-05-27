@@ -3,12 +3,12 @@
 page_title: "mxroute_reseller_package Data Source - mxroute"
 subcategory: ""
 description: |-
-  Reads a single reseller account package. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a FORBIDDEN error from the API.
+  Reads a single reseller account package. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a FORBIDDEN error from the API.
 ---
 
 # mxroute_reseller_package (Data Source)
 
-Reads a single reseller account package. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
+Reads a single reseller account package. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
 
 ## Example Usage
 

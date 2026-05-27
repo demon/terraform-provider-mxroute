@@ -45,7 +45,7 @@ func (r *emailForwarderResource) Metadata(_ context.Context, req resource.Metada
 
 func (r *emailForwarderResource) Schema(_ context.Context, _ resource.SchemaRequest, resp *resource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Manages an email forwarder on an MXRoute-hosted domain. The API has no update endpoint, so changes to `destinations` force replacement. Special destinations: `:blackhole:` silently discards, `:fail:` rejects.",
+		MarkdownDescription: "Manages an email forwarder on an MXroute-hosted domain. The API has no update endpoint, so changes to `destinations` force replacement. Special destinations: `:blackhole:` silently discards, `:fail:` rejects.",
 		Attributes: map[string]schema.Attribute{
 			"domain": schema.StringAttribute{
 				MarkdownDescription: "Domain the forwarder belongs to.",

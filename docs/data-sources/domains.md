@@ -3,12 +3,12 @@
 page_title: "mxroute_domains Data Source - mxroute"
 subcategory: ""
 description: |-
-  Lists all domains on the MXRoute account.
+  Lists all domains on the MXroute account.
 ---
 
 # mxroute_domains (Data Source)
 
-Lists all domains on the MXRoute account.
+Lists all domains on the MXroute account.
 
 ## Example Usage
 

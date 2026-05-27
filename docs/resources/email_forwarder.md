@@ -3,12 +3,12 @@
 page_title: "mxroute_email_forwarder Resource - mxroute"
 subcategory: ""
 description: |-
-  Manages an email forwarder on an MXRoute-hosted domain. The API has no update endpoint, so changes to destinations force replacement. Special destinations: :blackhole: silently discards, :fail: rejects.
+  Manages an email forwarder on an MXroute-hosted domain. The API has no update endpoint, so changes to destinations force replacement. Special destinations: :blackhole: silently discards, :fail: rejects.
 ---
 
 # mxroute_email_forwarder (Resource)
 
-Manages an email forwarder on an MXRoute-hosted domain. The API has no update endpoint, so changes to `destinations` force replacement. Special destinations: `:blackhole:` silently discards, `:fail:` rejects.
+Manages an email forwarder on an MXroute-hosted domain. The API has no update endpoint, so changes to `destinations` force replacement. Special destinations: `:blackhole:` silently discards, `:fail:` rejects.
 
 ## Example Usage
 

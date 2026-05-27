@@ -3,12 +3,12 @@
 page_title: "mxroute_reseller_users Data Source - mxroute"
 subcategory: ""
 description: |-
-  Lists the usernames of all users under the reseller account. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a FORBIDDEN error from the API.
+  Lists the usernames of all users under the reseller account. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a FORBIDDEN error from the API.
 ---
 
 # mxroute_reseller_users (Data Source)
 
-Lists the usernames of all users under the reseller account. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
+Lists the usernames of all users under the reseller account. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.
 
 ## Example Usage
 

@@ -30,7 +30,7 @@ func (d *resellerPackagesDataSource) Metadata(_ context.Context, req datasource.
 
 func (d *resellerPackagesDataSource) Schema(_ context.Context, _ datasource.SchemaRequest, resp *datasource.SchemaResponse) {
 	resp.Schema = schema.Schema{
-		MarkdownDescription: "Lists the names of all reseller account packages. Requires a reseller-enabled MXRoute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.",
+		MarkdownDescription: "Lists the names of all reseller account packages. Requires a reseller-enabled MXroute account; non-reseller accounts will receive a `FORBIDDEN` error from the API.",
 		Attributes: map[string]schema.Attribute{
 			"packages": schema.ListAttribute{
 				MarkdownDescription: "Package names defined on the reseller account.",
