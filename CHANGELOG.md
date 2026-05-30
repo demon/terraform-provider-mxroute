@@ -1,4 +1,4 @@
-## 0.5.0 (Unreleased)
+## 0.5.0 (2026-05-29)
 
 - Test cleanup -- mark spam related resources as skipped, split up Github Actions runs
 - README rewrite. Add SECURITY & CONTRIBUTING docs. Add issue & PR templates. Fix MXroute spelling consistently.
@@ -9,10 +9,10 @@
 - Extract the `Configure` boilerplate into a new `internal/providerutil` package.
 - Add schema validators for every documented constraint that wasn't being enforced: domain-name format, email format, local-part format, password length, quota/limit ranges, reseller username/package-name patterns, and the `unlimited`-or-numeric reseller setting format. Errors now surface at plan time instead of apply.
 
-## 0.4.1 (Released)
+## 0.4.1 (2026-05-19)
 
 Fixed the test for the `mxroute_catch_all` resource
 
-## 0.4.0 (Released)
+## 0.4.0 (2026-05-16)
 
-No changes in this release, simply using a different GPG key for signing release
+First real release, properly signed and published to registries.

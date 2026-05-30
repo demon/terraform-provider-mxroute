@@ -15,7 +15,7 @@ terraform {
   required_providers {
     mxroute = {
       source  = "demon/mxroute"
-      version = "~> 0.4"
+      version = "~> 0.5"
     }
   }
 }
